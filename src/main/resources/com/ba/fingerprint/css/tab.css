@@ -1,0 +1,49 @@
+.button{
+   -fx-background-color: #FFFFFF;
+}
+
+#btnMobile{
+   -fx-border-radius: 10 0 0 10;
+   -fx-background-radius: 10 0 0 10;
+}
+
+#btnAccountNumber{
+   -fx-border-radius: 0 0 0 0;
+   -fx-background-radius: 0 0 0 0;
+   -fx-border-width: 0 0 0 1;
+   -fx-border-color:gray;
+}
+
+#btnCardNumber{
+   -fx-border-radius: 0 10 10 0;
+   -fx-background-radius: 0 10 10 0;
+   -fx-border-width: 0 0 0 1;
+    -fx-border-color:gray;
+}
+
+/*.button:pressed{
+  -fx-text-fill: white;
+  -fx-background-color:
+          linear-gradient(from 0% 93% to 0% 100%, #a34313 0%, #903b12 100%),
+          #9d4024,
+          #d86e3a,
+          radial-gradient(center 50% 50%, radius 100%, #d86e3a, #c54e2c);
+}*/
+
+/*.button:focused{
+  -fx-text-fill: white;
+  -fx-background-color:
+          linear-gradient(from 0% 93% to 0% 100%, #a34313 0%, #903b12 100%),
+          #9d4024,
+          #d86e3a,
+          radial-gradient(center 50% 50%, radius 100%, #d86e3a, #c54e2c);
+}*/
+/*.button:focused{
+  -fx-text-fill: white;
+  -fx-background-color:
+          linear-gradient(from 0% 93% to 0% 100%, #a34313 0%, #903b12 100%),
+          #9d4024,
+          #d86e3a,
+          radial-gradient(center 50% 50%, radius 100%, #d86e3a, #c54e2c);
+}*/
+
