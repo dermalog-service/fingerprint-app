@@ -57,7 +57,7 @@ public class MyApplication extends javafx.application.Application {
         System.out.println("Application is running....");
         SystemInfo.printSystemInfo();
         AppLanguage.setLocale(Locale.US);
-        // launch(args);
+        launch(args);
         System.out.println("Application is stopped....");
 
     }
