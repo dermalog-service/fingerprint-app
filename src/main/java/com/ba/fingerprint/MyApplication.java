@@ -1,6 +1,7 @@
 package com.ba.fingerprint;
 
 import com.ba.fingerprint.callback.FetchDataStatus;
+import com.ba.fingerprint.common.ImageSaver;
 import com.ba.fingerprint.model.User;
 import com.ba.fingerprint.utils.PageLoader;
 import com.ba.fingerprint.utils.lacalization.AppLanguage;
@@ -44,13 +45,19 @@ public class MyApplication extends javafx.application.Application {
     }
 
     public static void main(String[] args) {
-        testApi();
+        try {
+            ImageSaver.initDirectories();
+            ImageSaver.flushImageSaver();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        //  testApi();
 
 
         System.out.println("Application is running....");
         SystemInfo.printSystemInfo();
         AppLanguage.setLocale(Locale.US);
-       // launch(args);
+        // launch(args);
         System.out.println("Application is stopped....");
 
     }
@@ -60,17 +67,17 @@ public class MyApplication extends javafx.application.Application {
         homeViewModel.fetchUserData(1, new FetchDataStatus<User>() {
             @Override
             public void loading(User data) {
-                System.out.println("loading==> "+data);
+                System.out.println("loading==> " + data);
             }
 
             @Override
             public void success(User data) {
-                System.out.println("success==> "+data);
+                System.out.println("success==> " + data);
             }
 
             @Override
             public void error(String msg, User data) {
-                System.out.println("error==> "+msg);
+                System.out.println("error==> " + msg);
 
             }
         });

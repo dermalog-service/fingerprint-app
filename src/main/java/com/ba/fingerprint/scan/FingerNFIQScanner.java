@@ -1,0 +1,401 @@
+package com.ba.fingerprint.scan;
+
+import com.ba.fingerprint.common.ConsolePrinter;
+import com.ba.fingerprint.common.DeviceHelper;
+import com.ba.fingerprint.common.FileConstant;
+import com.ba.fingerprint.common.NFIQFingerAllow;
+import com.ba.fingerprint.interfaces.DermalogRunner;
+import com.ba.fingerprint.interfaces.FingerprintStatus;
+import com.dermalog.afis.imagecontainer.DICException;
+import com.dermalog.afis.imagecontainer.Decoder;
+import com.dermalog.afis.imagecontainer.RawImage;
+import com.dermalog.afis.nistqualitycheck.NistQualityCheckException;
+import com.dermalog.biometricpassportsdk.BiometricPassportException;
+import com.dermalog.biometricpassportsdk.BiometricPassportSdk;
+import com.dermalog.biometricpassportsdk.Device;
+import com.dermalog.biometricpassportsdk.DeviceCallback;
+import com.dermalog.biometricpassportsdk.enums.CallbackEventId;
+import com.dermalog.biometricpassportsdk.enums.CaptureMode;
+import com.dermalog.biometricpassportsdk.enums.NistFingerPosition;
+import com.dermalog.biometricpassportsdk.wrapped.BitmapInfoHeaderData;
+import com.dermalog.biometricpassportsdk.wrapped.DeviceCallbackEventArgument;
+import com.dermalog.biometricpassportsdk.wrapped.arguments.ErrorArgument;
+import com.dermalog.biometricpassportsdk.wrapped.arguments.FingerprintSegment;
+import com.dermalog.biometricpassportsdk.wrapped.arguments.FingerprintSegmentationArgument;
+import com.dermalog.biometricpassportsdk.wrapped.arguments.ImageArgument;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.CountDownLatch;
+
+import static com.ba.fingerprint.common.ImageSaver.saveImage;
+
+
+public class FingerNFIQScanner implements DermalogRunner {
+    private BiometricPassportSdk sdk;
+    private Device device;
+    private CountDownLatch finished;
+
+    private FingerprintStatus leftRightThumbStatus;
+    private FingerprintStatus rightHandFingerStatus;
+
+    private FingerprintStatus leftHandFingerStatus;
+
+    private Decoder imageDecoder;
+
+    public FingerNFIQScanner() throws BiometricPassportException, DICException {
+        sdk = new BiometricPassportSdk();
+        imageDecoder = new Decoder();
+    }
+
+    public void start() {
+        try {
+            if (sdk.getPointer() == null) {
+                sdk = new BiometricPassportSdk();
+            }
+            //open device
+            device = DeviceHelper.openFirstFingerprintDevice(sdk);
+            if (null == device) {
+                ConsolePrinter.print("No supported Fingerprint Device found! Make sure you have a connected Fingerprint Device");
+                return;
+            } else {
+                ConsolePrinter.print("Selected device: " + device);
+            }
+
+            finished = new CountDownLatch(1);
+
+            device.registerCallback(new FingerAutoDetectCallback());
+            device.setCaptureMode(CaptureMode.FINGER_AUTO_DETECT);
+            device.startCapture();
+
+            finished.await();
+
+            device.stopCapture();
+        } catch (BiometricPassportException | InterruptedException e) {
+            ConsolePrinter.error("Exception on Tutorial Start", e);
+        } finally {
+            if (null != device) {
+                device.dispose();
+            }
+            if (null != sdk) {
+                sdk.dispose();
+            }
+        }
+    }
+
+    @Override
+    public void stopCapture() throws BiometricPassportException {
+        if (device != null) {
+            device.stopCapture();
+        }
+    }
+
+    public void stop() {
+        finished.countDown();
+    }
+
+    private void calculateNFIQ2(int index, NistFingerPosition nistFingerPosition, BitmapInfoHeaderData bitmapInfoHeaderData) {
+        RawImage rawImage = null;
+        try {
+            rawImage = imageDecoder.Decode(bitmapInfoHeaderData.getRawData());
+            int nfiq2 = com.dermalog.afis.nistqualitycheck.Functions.CheckNfiq2(rawImage);
+            ConsolePrinter.print("[" + index + "] " + nistFingerPosition + " NFIQ2: " + nfiq2);
+        } catch (DICException | NistQualityCheckException e) {
+            e.printStackTrace();
+        } finally {
+            if (rawImage != null) {
+                try {
+                    rawImage.close();
+                } catch (DICException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+
+
+    }
+
+    int getNFILabel(BitmapInfoHeaderData bitmapInfoHeaderData) {
+        RawImage rawImage = null;
+        try {
+            rawImage = imageDecoder.Decode(bitmapInfoHeaderData.getRawData());
+            return com.dermalog.afis.nistqualitycheck.Functions.CheckNfiq2(rawImage);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return -1;
+        }
+    }
+
+
+    private int count = 0;
+
+    private class FingerAutoDetectCallback implements DeviceCallback {
+        @Override
+        public void onCall(Device device, DeviceCallbackEventArgument deviceCallbackEventArgument) {
+            CallbackEventId eventId = deviceCallbackEventArgument.getEventId();
+            ConsolePrinter.print("Device " + device + " received CallbackEvent: " + eventId.name());
+            switch (eventId) {
+                case START:
+                    ConsolePrinter.print("Please place your Fingers onto the Scanner");
+                    break;
+                case FINGER_IMAGE:
+                    break;
+                case FINGER_DETECT:
+                    ImageArgument image = DeviceHelper.findArgumentByClass(deviceCallbackEventArgument, ImageArgument.class);
+                    FingerprintSegmentationArgument segments = DeviceHelper.findArgumentByClass(deviceCallbackEventArgument, FingerprintSegmentationArgument.class);
+
+                    if (segments != null) {
+                        //requires a multi print scanner with enabled Feature FeatureId.FINGER_SEGMENTATION (e.g. LF10, ZF10, ZF2)
+//                        for (FingerprintSegment segment : segments.getFingerprintSegments()) {
+//                            System.out.println(segment.getIndex() + " " + segment.getNistFingerPosition());
+//                            calculateNFIQ2(segment.getIndex(), segment.getNistFingerPosition(), segment.getBitmapInfoHeaderData());
+//                        }
+
+                        if (isLeftRightThumb(segments.getFingerprintSegments())) {
+                            System.out.println("HOLD LEFT RIGHT THUMB");
+                            saveLeftRightThumb(segments, image);
+                            return;
+                        }
+
+                        if (isRightHandFingers(segments.getFingerprintSegments())) {
+                            System.out.println("HOLD RIGHT HAND");
+                            saveRightHandFinger(segments, image);
+                            return;
+                        }
+                        if (isLeftHandFingers(segments.getFingerprintSegments())) {
+                            System.out.println("HOLD LEFT HAND");
+                            saveLeftHandFinger(segments, image);
+                            return;
+                        }
+
+
+                    } else if (null != image) {
+                        //only one fingerprint is in the image (e.g. F1, ZF1, TF1)
+                        calculateNFIQ2(-1, NistFingerPosition.UNKOWN, image.bitmapInfoHeaderData());
+                    }
+                    break;
+                case FINGER_REMOVE:
+                    //   stop();
+                    break;
+
+                case ERROR:
+                    ErrorArgument error = DeviceHelper.findArgumentByClass(deviceCallbackEventArgument, ErrorArgument.class);
+                    ConsolePrinter.error(error.getReturnCode() + " : " + error.getMessage(), null);
+                    stop();
+                    break;
+
+                default:
+                    break;
+            }
+        }
+    }
+
+    private void saveLeftRightThumb(FingerprintSegmentationArgument segments, ImageArgument image) {
+        if (leftRightThumbStatus == null) {
+            return;
+        }
+        leftRightThumbStatus.onPreview(saveImage(FileConstant.LEFT_RIGHT_THUMB_PREVIEW_PATH, FileConstant.LEFT_RIGHT_THUMB_FULL_IMAGE_NAME, image));
+        //preview
+        if (isValidMinutiaLabel(segments.getFingerprintSegments())) {
+            System.out.println("LeftRightThumb :: ======================================================================= validate end =============================================================");
+            List<File> files = new ArrayList<>();
+            files.add(saveImage(FileConstant.LEFT_RIGHT_THUMB_FINAL_PATH, FileConstant.LEFT_RIGHT_THUMB_FULL_IMAGE_NAME, image)); //full-image
+            for (FingerprintSegment fs : segments.getFingerprintSegments()) {
+                files.add(saveImage(FileConstant.LEFT_RIGHT_THUMB_FINAL_PATH, fs.getNistFingerPosition().toString(), fs.getBitmapInfoHeaderData())); //segment-image
+            }
+            leftRightThumbStatus.onCompleted(files);
+        }
+    }
+
+    private void saveLeftHandFinger(FingerprintSegmentationArgument segments, ImageArgument image) {
+        if (leftHandFingerStatus == null) {
+            return;
+        }
+        leftHandFingerStatus.onPreview(saveImage(FileConstant.LEFT_HAND_PREVIEW_PATH, FileConstant.LEFT_HAND_FULL_IMAGE_NAME, image));  //preview
+        if (isValidMinutiaLabel(segments.getFingerprintSegments())) {
+            System.out.println("LeftHand :: =================================================================================== validate end  ==================================================");
+            List<File> files = new ArrayList<>();
+            files.add(saveImage(FileConstant.LEFT_HAND_FINAL_PATH, FileConstant.LEFT_HAND_FULL_IMAGE_NAME, image)); //full-image
+            for (FingerprintSegment fs : segments.getFingerprintSegments()) {
+                files.add(saveImage(FileConstant.LEFT_HAND_FINAL_PATH, fs.getNistFingerPosition().toString(), fs.getBitmapInfoHeaderData())); //segment-image
+            }
+            leftHandFingerStatus.onCompleted(files);
+        }
+    }
+
+    private void saveRightHandFinger(FingerprintSegmentationArgument segments, ImageArgument image) {
+        if (rightHandFingerStatus == null) {;
+            return;
+        }
+        rightHandFingerStatus.onPreview(saveImage(FileConstant.RIGHT_HAND_PREVIEW_PATH, FileConstant.RIGHT_HAND_FULL_IMAGE_NAME, image)); //preview
+        if (isValidMinutiaLabel(segments.getFingerprintSegments())) {
+            System.out.println("RightHand :: ====================================================================================================== validate end ===========================================================================================");
+            List<File> files = new ArrayList<>();
+            files.add(saveImage(FileConstant.RIGHT_HAND_FINAL_PATH, FileConstant.RIGHT_HAND_FULL_IMAGE_NAME, image)); //full-image
+            for (FingerprintSegment fs : segments.getFingerprintSegments()) {
+                files.add(saveImage(FileConstant.RIGHT_HAND_FINAL_PATH, fs.getNistFingerPosition().toString(), fs.getBitmapInfoHeaderData())); //segment-image
+            }
+
+            rightHandFingerStatus.onCompleted(files);
+        }
+    }
+
+
+    private Boolean isLeftRightThumb(FingerprintSegment[] fingerprintSegments) {
+        List<FingerprintSegment> list = Arrays.asList(fingerprintSegments);
+        if ((list.size() != 2)) {
+            return false;
+        }
+        boolean aBool = list.stream().anyMatch(fingerprintSegment -> {
+            boolean m = (Objects.equals(fingerprintSegment.getNistFingerPosition(), NistFingerPosition.LEFT_THUMB) ||
+                    Objects.equals(fingerprintSegment.getNistFingerPosition(), NistFingerPosition.RIGHT_THUMB));
+            System.out.println(fingerprintSegment.getNistFingerPosition() + " :" + m);
+            return m;
+        });
+        System.out.println("isLeftRightThumb :: " + aBool);
+        return aBool;
+    }
+
+    private boolean isRightHandFingers(FingerprintSegment[] fingerprintSegments) {
+        List<FingerprintSegment> list = Arrays.asList(fingerprintSegments);
+        return list.stream().anyMatch(fingerprintSegment -> fingerprintSegment.getNistFingerPosition().toString().startsWith("RIGHT"));
+    }
+
+    private boolean isLeftHandFingers(FingerprintSegment[] fingerprintSegments) {
+        List<FingerprintSegment> list = Arrays.asList(fingerprintSegments);
+        return list.stream().anyMatch(fingerprintSegment -> fingerprintSegment.getNistFingerPosition().toString().startsWith("LEFT"));
+    }
+
+    private boolean isValidMinutiaLabel(FingerprintSegment[] fingerprintSegments) {
+        List<FingerprintSegment> list = Arrays.asList(fingerprintSegments);
+        if (list.isEmpty()) {
+            return false;
+        }
+        List<Boolean> validStatus = new ArrayList<>();
+        for (FingerprintSegment fs : list) {
+            boolean isRight = fs.getNistFingerPosition().toString().startsWith("RIGHT");
+            validStatus.add(isAllow(fs, isRight));
+        }
+
+        return !validStatus.contains(Boolean.FALSE);
+
+    }
+
+    private boolean isAllow(FingerprintSegment fs, boolean isRight) {
+        if (isRight) {
+            System.out.println("Right Hand");
+            if (rightHandValidation(fs)) return true;
+
+
+        } else {
+            System.out.println("Left Hand");
+            if (leftHandValidation(fs)) return true;
+        }
+        return false;
+    }
+
+    private boolean rightHandValidation(FingerprintSegment fs) {
+        if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.RIGHT_THUMB.toString())) {
+            int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
+            System.out.println("RightT :: " + nfiLabel + " || " + NFIQFingerAllow.RIGHT_THUMB.getValue());
+            if (nfiLabel >= NFIQFingerAllow.RIGHT_THUMB.getValue()) {
+                return true;
+            }
+        }
+
+        if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.RIGHT_INDEX.toString())) {
+            int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
+            System.out.println("RightI :: " + nfiLabel + " || " + NFIQFingerAllow.RIGHT_INDEX.getValue());
+            if (nfiLabel >= NFIQFingerAllow.RIGHT_INDEX.getValue()) {
+                return true;
+            }
+        }
+
+        if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.RIGHT_MIDDLE.toString())) {
+            int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
+            System.out.println("RightM :: " + nfiLabel + " || " + NFIQFingerAllow.RIGHT_MIDDLE.getValue());
+            if (nfiLabel >= NFIQFingerAllow.RIGHT_MIDDLE.getValue()) {
+                return true;
+            }
+        }
+
+        if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.RIGHT_RING.toString())) {
+            int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
+            System.out.println("RightR :: " + nfiLabel + " || " + NFIQFingerAllow.RIGHT_RING.getValue());
+            if (nfiLabel >= NFIQFingerAllow.RIGHT_RING.getValue()) {
+                return true;
+            }
+        }
+
+        if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.RIGHT_LITTLE.toString())) {
+            int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
+            System.out.println("RightL :: " + nfiLabel + " || " + NFIQFingerAllow.RIGHT_LITTLE.getValue());
+            if (nfiLabel >= NFIQFingerAllow.RIGHT_LITTLE.getValue()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean leftHandValidation(FingerprintSegment fs) {
+        if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.LEFT_THUMB.toString())) {
+            int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
+            System.out.println("LeftT :: " + nfiLabel + " || " + NFIQFingerAllow.LEFT_THUMB.getValue());
+            if (nfiLabel >= NFIQFingerAllow.LEFT_THUMB.getValue()) {
+                return true;
+            }
+        }
+
+        if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.LEFT_INDEX.toString())) {
+            int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
+            System.out.println("LeftI :: " + nfiLabel + " || " + NFIQFingerAllow.LEFT_INDEX.getValue());
+            if (nfiLabel >= NFIQFingerAllow.LEFT_INDEX.getValue()) {
+                return true;
+            }
+        }
+
+        if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.LEFT_MIDDLE.toString())) {
+            int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
+            System.out.println("LeftM :: " + nfiLabel + " || " + NFIQFingerAllow.LEFT_MIDDLE.getValue());
+            if (nfiLabel >= NFIQFingerAllow.LEFT_MIDDLE.getValue()) {
+                return true;
+            }
+        }
+
+
+        if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.LEFT_RING.toString())) {
+            int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
+            System.out.println("LeftR :: " + nfiLabel + " || " + NFIQFingerAllow.LEFT_RING.getValue());
+            if (nfiLabel >= NFIQFingerAllow.LEFT_RING.getValue()) {
+                return true;
+            }
+        }
+
+        if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.LEFT_LITTLE.toString())) {
+            System.out.println("LeftL");
+            int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
+            System.out.println("LeftL :: " + nfiLabel + " || " + NFIQFingerAllow.LEFT_LITTLE.getValue());
+            if (nfiLabel >= NFIQFingerAllow.LEFT_LITTLE.getValue()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void setOnLeftRightThumbFingerStatus(FingerprintStatus leftRightThumbStatus) {
+        this.leftRightThumbStatus = leftRightThumbStatus;
+    }
+
+    public void setOnRightHandFingerStatus(FingerprintStatus rightHandFingerStatus) {
+        this.rightHandFingerStatus = rightHandFingerStatus;
+    }
+
+    public void setOnLeftHandFingerStatus(FingerprintStatus leftHandFingerStatus) {
+        this.leftHandFingerStatus = leftHandFingerStatus;
+    }
+
+}
