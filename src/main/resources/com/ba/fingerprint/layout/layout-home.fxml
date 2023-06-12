@@ -84,7 +84,7 @@
                         </StackPane>
                         <StackPane prefHeight="20.0" prefWidth="200.0" style="-fx-background-color: F5EFE7;">
                            <children>
-                              <Label fx:id="lblRHCuptureStatus" text="Please retry...">
+                              <Label fx:id="lblRHCaptureStatus" text="Please retry...">
                                  <font>
                                     <Font size="13.0" />
                                  </font>
@@ -244,7 +244,7 @@
                         </StackPane>
                         <StackPane prefHeight="20.0" prefWidth="200.0" style="-fx-background-color: F5EFE7;">
                            <children>
-                              <Label fx:id="lblLHCuptureStatus" text="Please retry...">
+                              <Label fx:id="lblLHCaptureStatus" text="Please retry...">
                                  <font>
                                     <Font size="13.0" />
                                  </font>

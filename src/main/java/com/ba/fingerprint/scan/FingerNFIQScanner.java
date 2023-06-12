@@ -4,6 +4,7 @@ import com.ba.fingerprint.common.ConsolePrinter;
 import com.ba.fingerprint.common.DeviceHelper;
 import com.ba.fingerprint.common.FileConstant;
 import com.ba.fingerprint.common.NFIQFingerAllow;
+import com.ba.fingerprint.exception.FingerPrintConnectException;
 import com.ba.fingerprint.interfaces.DermalogRunner;
 import com.ba.fingerprint.interfaces.FingerprintStatus;
 import com.dermalog.afis.imagecontainer.DICException;
@@ -53,20 +54,20 @@ public class FingerNFIQScanner implements DermalogRunner {
 
     public void start() {
         try {
-            if (sdk.getPointer() == null) {
-                sdk = new BiometricPassportSdk();
-            }
+            sdk = FingerPrintConnector.getBiometricPassportSdk();
+
+//            if (sdk.getPointer() == null) {
+//                sdk = new BiometricPassportSdk();
+//            }
             //open device
             device = DeviceHelper.openFirstFingerprintDevice(sdk);
             if (null == device) {
-                ConsolePrinter.print("No supported Fingerprint Device found! Make sure you have a connected Fingerprint Device");
-                return;
+                throw new FingerPrintConnectException("No supported Fingerprint Device found! Make sure you have a connected Fingerprint Device.");
             } else {
                 ConsolePrinter.print("Selected device: " + device);
             }
 
             finished = new CountDownLatch(1);
-
             device.registerCallback(new FingerAutoDetectCallback());
             device.setCaptureMode(CaptureMode.FINGER_AUTO_DETECT);
             device.startCapture();
@@ -86,14 +87,16 @@ public class FingerNFIQScanner implements DermalogRunner {
         }
     }
 
+
     @Override
     public void stopCapture() throws BiometricPassportException {
         if (device != null) {
-            device.stopCapture();
+            stop();
         }
     }
 
     public void stop() {
+        System.out.println("Stop executed");
         finished.countDown();
     }
 
@@ -131,7 +134,7 @@ public class FingerNFIQScanner implements DermalogRunner {
     }
 
 
-    private int count = 0;
+
 
     private class FingerAutoDetectCallback implements DeviceCallback {
         @Override
@@ -179,7 +182,7 @@ public class FingerNFIQScanner implements DermalogRunner {
                     }
                     break;
                 case FINGER_REMOVE:
-                    //   stop();
+                   //    stop();
                     break;
 
                 case ERROR:
@@ -228,7 +231,7 @@ public class FingerNFIQScanner implements DermalogRunner {
     }
 
     private void saveRightHandFinger(FingerprintSegmentationArgument segments, ImageArgument image) {
-        if (rightHandFingerStatus == null) {;
+        if (rightHandFingerStatus == null) {
             return;
         }
         rightHandFingerStatus.onPreview(saveImage(FileConstant.RIGHT_HAND_PREVIEW_PATH, FileConstant.RIGHT_HAND_FULL_IMAGE_NAME, image)); //preview

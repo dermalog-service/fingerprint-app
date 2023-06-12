@@ -1,0 +1,29 @@
+package com.ba.fingerprint.controller;
+
+import com.ba.fingerprint.utils.ViewUtils;
+import javafx.scene.control.Label;
+import javafx.scene.paint.Paint;
+
+import java.io.File;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+public class ControllerHelper {
+
+    public void initDeviceStatus(Label lblDeviceStatus, String value, String hashtag) {
+        lblDeviceStatus.setText(value);
+        lblDeviceStatus.setTextFill(Paint.valueOf(hashtag));
+    }
+
+    public String getFPImage(List<File> images, String imageName) {
+        if (Objects.isNull(images) || images.isEmpty()) {
+            return ViewUtils.getResourceFromDrawable("default_finger.bmp").toString();
+        }
+        Optional<File> any = images.stream().filter(m -> m.getPath().contains(imageName)).findAny();
+        if (any.isPresent()) {
+            return any.get().toURI().toString();
+        }
+        return ViewUtils.getResourceFromDrawable("default_finger.bmp").toString();
+    }
+}
