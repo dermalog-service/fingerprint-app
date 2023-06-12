@@ -1,5 +1,6 @@
 package com.ba.fingerprint.controller;
 
+import com.ba.fingerprint.MyApplication;
 import com.ba.fingerprint.exception.FingerPrintConnectException;
 import com.ba.fingerprint.interfaces.DermalogRunner;
 import com.ba.fingerprint.interfaces.FingerprintStatus;
@@ -16,6 +17,7 @@ import io.reactivex.rxjava3.core.Observer;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -116,6 +118,10 @@ public class HomePageSceneController implements Initializable {
         checkFingerprintStatus();
 
         initBtnEvent();
+        MyApplication.getPrimaryStage().setOnCloseRequest(we -> {
+            System.out.println("Stage is closing");
+            checkFingerprintStatus();
+        });
     }
 
     private void initBtnEvent() {
@@ -150,9 +156,10 @@ public class HomePageSceneController implements Initializable {
             });
 
 
-            objectObservable.subscribeOn(Schedulers.io())
+            objectObservable
+                    .subscribeOn(Schedulers.io())
                     .observeOn(Schedulers.computation())
-                    .blockingSubscribe(new Observer<Object>() {
+                    .subscribe(new Observer<Object>() {
                         @Override
                         public void onSubscribe(@NonNull Disposable d) {
                             System.out.println("ssssss");
@@ -168,9 +175,10 @@ public class HomePageSceneController implements Initializable {
                         @Override
                         public void onError(@NonNull Throwable e) {
                             System.out.println("error");
+                            compositeDisposable.clear();
                             if (e instanceof FingerPrintConnectException) {
                                 System.out.println("Device status ::   " + e.getMessage());
-                                error((Exception) e);
+                                errorStatus(e.getMessage());
                                 return;
                             }
                             e.printStackTrace();
@@ -191,27 +199,22 @@ public class HomePageSceneController implements Initializable {
     private void captureStart(@NonNull ObservableEmitter<Object> emitter) {
         try {
             System.out.println("ssss: start");
-            controllerHelper.initDeviceStatus(lblDeviceStatus, "Device connected..", "#08f834");
             DermalogRunner runner = new FingerNFIQScanner();
             runner.setOnRightHandFingerStatus(new FingerprintStatus() {
                 @Override
                 public void onPreview(File image) {
                     Image img = new Image(image.toURI().toString());
-                    rhPreviewImg.setImage(img);
+                    updateRHPreviewImage(img);
                 }
 
                 @Override
                 public void onCompleted(List<File> images) {
                     System.out.println("onComplete....");
-                    controllerHelper.getFPImage(images, NistFingerPosition.RIGHT_LITTLE.toString());
-                    rhLittleImg.setImage(new Image(controllerHelper.getFPImage(images, NistFingerPosition.RIGHT_LITTLE.toString())));
-                    rhRingImg.setImage(new Image(controllerHelper.getFPImage(images, NistFingerPosition.RIGHT_RING.toString())));
-                    rhMiddleImg.setImage(new Image(controllerHelper.getFPImage(images, NistFingerPosition.RIGHT_MIDDLE.toString())));
-                    rhIndexImg.setImage(new Image(controllerHelper.getFPImage(images, NistFingerPosition.RIGHT_INDEX.toString())));
+                    updateRHFingerImages(images);
                     try {
                         runner.stopCapture();
                     } catch (BiometricPassportException e) {
-                       emitter.onError(e);
+                        emitter.onError(e);
                     }
                 }
             });
@@ -222,9 +225,27 @@ public class HomePageSceneController implements Initializable {
         }
     }
 
-    private void error(Exception e) {
-        controllerHelper.initDeviceStatus(lblDeviceStatus, e.getMessage(), "CD1818");
-       // rhCapture.setDisable(false);
+    private void updateRHFingerImages(List<File> images) {
+        Platform.runLater(() -> {
+            rhLittleImg.setImage(new Image(controllerHelper.getFPImage(images, NistFingerPosition.RIGHT_LITTLE.toString())));
+            rhRingImg.setImage(new Image(controllerHelper.getFPImage(images, NistFingerPosition.RIGHT_RING.toString())));
+            rhMiddleImg.setImage(new Image(controllerHelper.getFPImage(images, NistFingerPosition.RIGHT_MIDDLE.toString())));
+            rhIndexImg.setImage(new Image(controllerHelper.getFPImage(images, NistFingerPosition.RIGHT_INDEX.toString())));
+        });
+
+    }
+
+    private void updateRHPreviewImage(Image img) {
+        Platform.runLater(() -> rhPreviewImg.setImage(img));
+    }
+
+    private void errorStatus(String msg) {
+        Platform.runLater(() -> {
+            controllerHelper.initDeviceStatus(lblDeviceStatus, msg, "CD1818");
+            rhCapture.setDisable(false);
+        });
+
+
     }
 
 
