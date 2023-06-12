@@ -1,114 +1,198 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.geometry.Rectangle2D?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.FlowPane?>
-<?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-<BorderPane fx:id="basePanel" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="1200.0" prefWidth="1100.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1">
+<BorderPane fx:id="basePanel" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="650.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ba.fingerprint.controller.HomePageSceneController">
    <center>
       <VBox prefHeight="200.0" prefWidth="100.0" BorderPane.alignment="CENTER">
          <children>
-            <GridPane prefHeight="400.0">
-              <columnConstraints>
-                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-              </columnConstraints>
-              <rowConstraints>
-                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-              </rowConstraints>
+            <StackPane prefHeight="50.0" prefWidth="200.0">
                <children>
-                  <VBox prefHeight="200.0" prefWidth="100.0" style="-fx-border-color: blue;">
+                  <Label text="FINGERPRINT APPLICATION" StackPane.alignment="TOP_CENTER">
+                     <font>
+                        <Font name="System Bold" size="16.0" />
+                     </font>
+                  </Label>
+                  <Button mnemonicParsing="false" prefWidth="80.0" text="Submit" StackPane.alignment="CENTER_RIGHT">
+                     <padding>
+                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                     </padding>
+                  </Button>
+                  <Label fx:id="lblDeviceStatus" text="Device connected" textFill="#08f834" StackPane.alignment="BOTTOM_CENTER">
+                     <font>
+                        <Font name="System Bold" size="12.0" />
+                     </font>
+                     <StackPane.margin>
+                        <Insets />
+                     </StackPane.margin>
+                  </Label>
+               </children>
+               <VBox.margin>
+                  <Insets bottom="12.0" />
+               </VBox.margin>
+            </StackPane>
+            <FlowPane alignment="TOP_CENTER" prefHeight="200.0" prefWidth="200.0">
+               <children>
+                  <VBox prefHeight="200.0" prefWidth="500.0" style="-fx-border-color: D8C4B6;">
                      <children>
                         <StackPane prefHeight="50.0" prefWidth="200.0">
                            <children>
-                              <Label text="Left Hand" />
+                              <Label text="RIGHT HAND">
+                                 <font>
+                                    <Font name="System Bold" size="14.0" />
+                                 </font>
+                                 <padding>
+                                    <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                 </padding>
+                              </Label>
+                              <Button fx:id="rhReset" mnemonicParsing="false" text="Reset" StackPane.alignment="CENTER_RIGHT">
+                                 <StackPane.margin>
+                                    <Insets right="5.0" />
+                                 </StackPane.margin>
+                              </Button>
+                              <Button fx:id="rhCapture" mnemonicParsing="false" text="Capture" StackPane.alignment="CENTER_RIGHT">
+                                 <StackPane.margin>
+                                    <Insets right="60.0" />
+                                 </StackPane.margin>
+                              </Button>
                            </children>
                         </StackPane>
                         <StackPane prefHeight="150.0" prefWidth="200.0">
                            <children>
-                              <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
+                              <ImageView fx:id="rhPreviewImg" fitHeight="240.0" fitWidth="378.0" pickOnBounds="true" preserveRatio="true">
                                  <image>
-                                    <Image url="@../drawable/6.png" />
+                                    <Image url="@../drawable/default_preview.bmp" />
                                  </image>
+                                 <viewport>
+                                    <Rectangle2D />
+                                 </viewport>
                               </ImageView>
                            </children>
+                           <VBox.margin>
+                              <Insets top="8.0" />
+                           </VBox.margin>
+                        </StackPane>
+                        <StackPane prefHeight="20.0" prefWidth="200.0" style="-fx-background-color: F5EFE7;">
+                           <children>
+                              <Label fx:id="lblRHCuptureStatus" text="Please retry...">
+                                 <font>
+                                    <Font size="13.0" />
+                                 </font>
+                                 <padding>
+                                    <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                 </padding>
+                              </Label>
+                           </children>
+                           <VBox.margin>
+                              <Insets bottom="8.0" top="8.0" />
+                           </VBox.margin>
                         </StackPane>
                         <FlowPane alignment="TOP_CENTER" prefHeight="200.0" prefWidth="200.0">
                            <children>
-                              <VBox prefHeight="200.0" prefWidth="100.0">
+                              <VBox prefHeight="150.0" prefWidth="100.0">
                                  <children>
-                                    <StackPane prefHeight="50.0" prefWidth="200.0">
+                                    <StackPane prefHeight="20.0" prefWidth="200.0">
                                        <children>
-                                          <Label text="Label" />
+                                          <Label text="LITTLE">
+                                             <font>
+                                                <Font name="System Bold" size="12.0" />
+                                             </font>
+                                          </Label>
                                        </children>
+                                       <VBox.margin>
+                                          <Insets bottom="8.0" />
+                                       </VBox.margin>
                                     </StackPane>
-                                    <StackPane prefHeight="150.0" prefWidth="200.0">
+                                    <StackPane prefHeight="120.0" prefWidth="117.0">
                                        <children>
-                                          <ImageView fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true">
+                                          <ImageView fx:id="rhLittleImg" fitHeight="115.0" fitWidth="99.0" pickOnBounds="true" preserveRatio="true">
                                              <image>
-                                                <Image url="@../drawable/9.png" />
+                                                <Image url="@../drawable/default_finger.bmp" />
                                              </image>
                                           </ImageView>
                                        </children>
                                     </StackPane>
                                  </children>
                               </VBox>
-                              <VBox layoutX="10.0" layoutY="10.0" prefHeight="200.0" prefWidth="100.0">
+                              <VBox prefHeight="150.0" prefWidth="100.0">
                                  <children>
-                                    <StackPane prefHeight="50.0" prefWidth="200.0">
+                                    <StackPane prefHeight="20.0" prefWidth="200.0">
                                        <children>
-                                          <Label text="Label" />
+                                          <Label text="RING">
+                                             <font>
+                                                <Font name="System Bold" size="12.0" />
+                                             </font>
+                                          </Label>
                                        </children>
+                                       <VBox.margin>
+                                          <Insets bottom="8.0" />
+                                       </VBox.margin>
                                     </StackPane>
-                                    <StackPane prefHeight="150.0" prefWidth="200.0">
+                                    <StackPane prefHeight="120.0" prefWidth="117.0">
                                        <children>
-                                          <ImageView fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true">
+                                          <ImageView fx:id="rhRingImg" fitHeight="115.0" fitWidth="99.0" pickOnBounds="true" preserveRatio="true">
                                              <image>
-                                                <Image url="@../drawable/6.png" />
+                                                <Image url="@../drawable/default_finger.bmp" />
                                              </image>
                                           </ImageView>
                                        </children>
                                     </StackPane>
                                  </children>
                               </VBox>
-                              <VBox layoutX="110.0" layoutY="10.0" prefHeight="200.0" prefWidth="100.0">
+                              <VBox prefHeight="150.0" prefWidth="100.0">
                                  <children>
-                                    <StackPane prefHeight="50.0" prefWidth="200.0">
+                                    <StackPane prefHeight="20.0" prefWidth="200.0">
                                        <children>
-                                          <Label text="Label" />
+                                          <Label text="MIDDLE">
+                                             <font>
+                                                <Font name="System Bold" size="12.0" />
+                                             </font>
+                                          </Label>
                                        </children>
+                                       <VBox.margin>
+                                          <Insets bottom="8.0" />
+                                       </VBox.margin>
                                     </StackPane>
-                                    <StackPane prefHeight="150.0" prefWidth="200.0">
+                                    <StackPane prefHeight="120.0" prefWidth="117.0">
                                        <children>
-                                          <ImageView fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true">
+                                          <ImageView fx:id="rhMiddleImg" fitHeight="115.0" fitWidth="99.0" pickOnBounds="true" preserveRatio="true">
                                              <image>
-                                                <Image url="@../drawable/9.png" />
+                                                <Image url="@../drawable/default_finger.bmp" />
                                              </image>
                                           </ImageView>
                                        </children>
                                     </StackPane>
                                  </children>
                               </VBox>
-                              <VBox layoutX="210.0" layoutY="10.0" prefHeight="200.0" prefWidth="100.0">
+                              <VBox prefHeight="150.0" prefWidth="100.0">
                                  <children>
-                                    <StackPane prefHeight="50.0" prefWidth="200.0">
+                                    <StackPane prefHeight="20.0" prefWidth="200.0">
                                        <children>
-                                          <Label text="Label" />
+                                          <Label text="INDEX">
+                                             <font>
+                                                <Font name="System Bold" size="12.0" />
+                                             </font>
+                                          </Label>
                                        </children>
+                                       <VBox.margin>
+                                          <Insets bottom="8.0" />
+                                       </VBox.margin>
                                     </StackPane>
-                                    <StackPane prefHeight="150.0" prefWidth="200.0">
+                                    <StackPane prefHeight="120.0" prefWidth="117.0">
                                        <children>
-                                          <ImageView fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true">
+                                          <ImageView fx:id="rhIndexImg" fitHeight="115.0" fitWidth="99.0" pickOnBounds="true" preserveRatio="true">
                                              <image>
-                                                <Image url="@../drawable/6.png" />
+                                                <Image url="@../drawable/default_finger.bmp" />
                                              </image>
                                           </ImageView>
                                        </children>
@@ -119,90 +203,266 @@
                         </FlowPane>
                      </children>
                   </VBox>
-                  <VBox layoutX="10.0" layoutY="10.0" prefHeight="200.0" prefWidth="100.0" style="-fx-border-color: blue;" GridPane.columnIndex="1">
+                  <VBox prefHeight="200.0" prefWidth="500.0" style="-fx-border-color: D8C4B6;">
                      <children>
                         <StackPane prefHeight="50.0" prefWidth="200.0">
                            <children>
-                              <Label text="Left Hand" />
+                              <Label text="LEFT HAND">
+                                 <font>
+                                    <Font name="System Bold" size="14.0" />
+                                 </font>
+                                 <padding>
+                                    <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                 </padding>
+                              </Label>
+                              <Button fx:id="lhReset" mnemonicParsing="false" text="Reset" StackPane.alignment="CENTER_RIGHT">
+                                 <StackPane.margin>
+                                    <Insets right="5.0" />
+                                 </StackPane.margin>
+                              </Button>
+                              <Button fx:id="lhCapture" mnemonicParsing="false" text="Capture" StackPane.alignment="CENTER_RIGHT">
+                                 <StackPane.margin>
+                                    <Insets right="60.0" />
+                                 </StackPane.margin>
+                              </Button>
                            </children>
                         </StackPane>
                         <StackPane prefHeight="150.0" prefWidth="200.0">
                            <children>
-                              <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
+                              <ImageView fx:id="lhPreviewImg" fitHeight="240.0" fitWidth="378.0" pickOnBounds="true" preserveRatio="true">
                                  <image>
-                                    <Image url="@../drawable/1.png" />
+                                    <Image url="@../drawable/default_preview.bmp" />
                                  </image>
+                                 <viewport>
+                                    <Rectangle2D />
+                                 </viewport>
                               </ImageView>
                            </children>
+                           <VBox.margin>
+                              <Insets top="8.0" />
+                           </VBox.margin>
+                        </StackPane>
+                        <StackPane prefHeight="20.0" prefWidth="200.0" style="-fx-background-color: F5EFE7;">
+                           <children>
+                              <Label fx:id="lblLHCuptureStatus" text="Please retry...">
+                                 <font>
+                                    <Font size="13.0" />
+                                 </font>
+                                 <padding>
+                                    <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                 </padding>
+                              </Label>
+                           </children>
+                           <VBox.margin>
+                              <Insets bottom="8.0" top="8.0" />
+                           </VBox.margin>
                         </StackPane>
                         <FlowPane alignment="TOP_CENTER" prefHeight="200.0" prefWidth="200.0">
                            <children>
-                              <VBox prefHeight="200.0" prefWidth="100.0">
+                              <VBox prefHeight="150.0" prefWidth="100.0">
                                  <children>
-                                    <StackPane prefHeight="50.0" prefWidth="200.0">
+                                    <StackPane prefHeight="20.0" prefWidth="200.0">
                                        <children>
-                                          <Label text="Label" />
+                                          <Label text="LITTLE">
+                                             <font>
+                                                <Font name="System Bold" size="12.0" />
+                                             </font>
+                                          </Label>
                                        </children>
+                                       <VBox.margin>
+                                          <Insets bottom="8.0" />
+                                       </VBox.margin>
                                     </StackPane>
-                                    <StackPane prefHeight="150.0" prefWidth="200.0">
+                                    <StackPane prefHeight="120.0" prefWidth="117.0">
                                        <children>
-                                          <ImageView fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true">
+                                          <ImageView fx:id="lhLittleImg" fitHeight="115.0" fitWidth="99.0" pickOnBounds="true" preserveRatio="true">
                                              <image>
-                                                <Image url="@../drawable/10.png" />
+                                                <Image url="@../drawable/default_finger.bmp" />
                                              </image>
                                           </ImageView>
                                        </children>
                                     </StackPane>
                                  </children>
                               </VBox>
-                              <VBox layoutX="10.0" layoutY="10.0" prefHeight="200.0" prefWidth="100.0">
+                              <VBox prefHeight="150.0" prefWidth="100.0">
                                  <children>
-                                    <StackPane prefHeight="50.0" prefWidth="200.0">
+                                    <StackPane prefHeight="20.0" prefWidth="200.0">
                                        <children>
-                                          <Label text="Label" />
+                                          <Label text="RING">
+                                             <font>
+                                                <Font name="System Bold" size="12.0" />
+                                             </font>
+                                          </Label>
                                        </children>
+                                       <VBox.margin>
+                                          <Insets bottom="8.0" />
+                                       </VBox.margin>
                                     </StackPane>
-                                    <StackPane prefHeight="150.0" prefWidth="200.0">
+                                    <StackPane prefHeight="120.0" prefWidth="117.0">
                                        <children>
-                                          <ImageView fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true">
+                                          <ImageView fx:id="lhRingImg" fitHeight="115.0" fitWidth="99.0" pickOnBounds="true" preserveRatio="true">
                                              <image>
-                                                <Image url="@../drawable/5.png" />
+                                                <Image url="@../drawable/default_finger.bmp" />
                                              </image>
                                           </ImageView>
                                        </children>
                                     </StackPane>
                                  </children>
                               </VBox>
-                              <VBox layoutX="110.0" layoutY="10.0" prefHeight="200.0" prefWidth="100.0">
+                              <VBox prefHeight="150.0" prefWidth="100.0">
                                  <children>
-                                    <StackPane prefHeight="50.0" prefWidth="200.0">
+                                    <StackPane prefHeight="20.0" prefWidth="200.0">
                                        <children>
-                                          <Label text="Label" />
+                                          <Label text="MIDDLE">
+                                             <font>
+                                                <Font name="System Bold" size="12.0" />
+                                             </font>
+                                          </Label>
                                        </children>
+                                       <VBox.margin>
+                                          <Insets bottom="8.0" />
+                                       </VBox.margin>
                                     </StackPane>
-                                    <StackPane prefHeight="150.0" prefWidth="200.0">
+                                    <StackPane prefHeight="120.0" prefWidth="117.0">
                                        <children>
-                                          <ImageView fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true">
+                                          <ImageView fx:id="lhMiddleImg" fitHeight="115.0" fitWidth="99.0" pickOnBounds="true" preserveRatio="true">
                                              <image>
-                                                <Image url="@../drawable/6.png" />
+                                                <Image url="@../drawable/default_finger.bmp" />
                                              </image>
                                           </ImageView>
                                        </children>
                                     </StackPane>
                                  </children>
                               </VBox>
-                              <VBox layoutX="210.0" layoutY="10.0" prefHeight="200.0" prefWidth="100.0">
+                              <VBox prefHeight="150.0" prefWidth="100.0">
                                  <children>
-                                    <StackPane prefHeight="50.0" prefWidth="200.0">
+                                    <StackPane prefHeight="20.0" prefWidth="200.0">
                                        <children>
-                                          <Label text="Label" />
+                                          <Label text="INDEX">
+                                             <font>
+                                                <Font name="System Bold" size="12.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                       <VBox.margin>
+                                          <Insets bottom="8.0" />
+                                       </VBox.margin>
+                                    </StackPane>
+                                    <StackPane prefHeight="120.0" prefWidth="117.0">
+                                       <children>
+                                          <ImageView fx:id="lhIndexImg" fitHeight="115.0" fitWidth="99.0" pickOnBounds="true" preserveRatio="true">
+                                             <image>
+                                                <Image url="@../drawable/default_finger.bmp" />
+                                             </image>
+                                          </ImageView>
                                        </children>
                                     </StackPane>
-                                    <StackPane prefHeight="150.0" prefWidth="200.0">
+                                 </children>
+                              </VBox>
+                           </children>
+                        </FlowPane>
+                     </children>
+                  </VBox>
+                  <VBox prefHeight="200.0" prefWidth="500.0" style="-fx-border-color: D8C4B6;">
+                     <children>
+                        <StackPane prefHeight="50.0" prefWidth="200.0">
+                           <children>
+                              <Label text="LEFT RIGH THUMB">
+                                 <font>
+                                    <Font name="System Bold" size="14.0" />
+                                 </font>
+                                 <padding>
+                                    <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                 </padding>
+                              </Label>
+                              <Button fx:id="lrThumbReset" mnemonicParsing="false" text="Reset" StackPane.alignment="CENTER_RIGHT">
+                                 <StackPane.margin>
+                                    <Insets right="5.0" />
+                                 </StackPane.margin>
+                              </Button>
+                              <Button fx:id="lrThumbCapture" mnemonicParsing="false" text="Capture" StackPane.alignment="CENTER_RIGHT">
+                                 <StackPane.margin>
+                                    <Insets right="60.0" />
+                                 </StackPane.margin>
+                              </Button>
+                           </children>
+                        </StackPane>
+                        <StackPane prefHeight="150.0" prefWidth="200.0">
+                           <children>
+                              <ImageView fx:id="lrThumbPreviewImg" fitHeight="240.0" fitWidth="378.0" pickOnBounds="true" preserveRatio="true">
+                                 <image>
+                                    <Image url="@../drawable/default_preview.bmp" />
+                                 </image>
+                                 <viewport>
+                                    <Rectangle2D />
+                                 </viewport>
+                              </ImageView>
+                           </children>
+                           <VBox.margin>
+                              <Insets top="8.0" />
+                           </VBox.margin>
+                        </StackPane>
+                        <StackPane prefHeight="20.0" prefWidth="200.0" style="-fx-background-color: F5EFE7;">
+                           <children>
+                              <Label fx:id="lblLRThumbCuptureStatus" text="Please retry...">
+                                 <font>
+                                    <Font size="13.0" />
+                                 </font>
+                                 <padding>
+                                    <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                 </padding>
+                              </Label>
+                           </children>
+                           <VBox.margin>
+                              <Insets bottom="8.0" top="8.0" />
+                           </VBox.margin>
+                        </StackPane>
+                        <FlowPane alignment="TOP_CENTER" prefHeight="200.0" prefWidth="200.0">
+                           <children>
+                              <VBox prefHeight="150.0" prefWidth="100.0">
+                                 <children>
+                                    <StackPane prefHeight="20.0" prefWidth="200.0">
                                        <children>
-                                          <ImageView fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true">
+                                          <Label text="LEFT THUMB">
+                                             <font>
+                                                <Font name="System Bold" size="12.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                       <VBox.margin>
+                                          <Insets bottom="8.0" />
+                                       </VBox.margin>
+                                    </StackPane>
+                                    <StackPane prefHeight="120.0" prefWidth="117.0">
+                                       <children>
+                                          <ImageView fx:id="leftThumbImg" fitHeight="115.0" fitWidth="99.0" pickOnBounds="true" preserveRatio="true">
                                              <image>
-                                                <Image url="@../drawable/8.png" />
+                                                <Image url="@../drawable/default_finger.bmp" />
+                                             </image>
+                                          </ImageView>
+                                       </children>
+                                    </StackPane>
+                                 </children>
+                              </VBox>
+                              <VBox prefHeight="150.0" prefWidth="100.0">
+                                 <children>
+                                    <StackPane prefHeight="20.0" prefWidth="200.0">
+                                       <children>
+                                          <Label text="RIGHT THUMB">
+                                             <font>
+                                                <Font name="System Bold" size="12.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                       <VBox.margin>
+                                          <Insets bottom="8.0" />
+                                       </VBox.margin>
+                                    </StackPane>
+                                    <StackPane prefHeight="120.0" prefWidth="117.0">
+                                       <children>
+                                          <ImageView fx:id="righThumbImg" fitHeight="115.0" fitWidth="99.0" pickOnBounds="true" preserveRatio="true">
+                                             <image>
+                                                <Image url="@../drawable/default_finger.bmp" />
                                              </image>
                                           </ImageView>
                                        </children>
@@ -214,69 +474,27 @@
                      </children>
                   </VBox>
                </children>
-            </GridPane>
-            <VBox prefHeight="200.0" prefWidth="100.0" style="-fx-border-color: red;">
-               <children>
-                  <StackPane prefHeight="50.0" prefWidth="200.0">
-                     <children>
-                        <Label text="LEFT RIGHT THUMB" />
-                     </children>
-                  </StackPane>
-                  <StackPane prefHeight="150.0" prefWidth="200.0">
-                     <children>
-                        <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
-                           <image>
-                              <Image url="@../drawable/background.png" />
-                           </image>
-                        </ImageView>
-                     </children>
-                  </StackPane>
-                  <FlowPane alignment="TOP_CENTER" prefHeight="200.0" prefWidth="200.0">
-                     <children>
-                        <VBox prefHeight="200.0" prefWidth="100.0">
-                           <children>
-                              <StackPane prefHeight="50.0" prefWidth="200.0">
-                                 <children>
-                                    <Label text="Label" />
-                                 </children>
-                              </StackPane>
-                              <StackPane prefHeight="150.0" prefWidth="200.0">
-                                 <children>
-                                    <ImageView fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../drawable/5.png" />
-                                       </image>
-                                    </ImageView>
-                                 </children>
-                              </StackPane>
-                           </children>
-                        </VBox>
-                        <VBox layoutX="10.0" layoutY="10.0" prefHeight="200.0" prefWidth="100.0">
-                           <children>
-                              <StackPane prefHeight="50.0" prefWidth="200.0">
-                                 <children>
-                                    <Label text="Label" />
-                                 </children>
-                              </StackPane>
-                              <StackPane prefHeight="150.0" prefWidth="200.0">
-                                 <children>
-                                    <ImageView fitHeight="80.0" fitWidth="80.0" pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../drawable/7.png" />
-                                       </image>
-                                    </ImageView>
-                                 </children>
-                              </StackPane>
-                           </children>
-                        </VBox>
-                     </children>
-                  </FlowPane>
-               </children>
-            </VBox>
+            </FlowPane>
          </children>
       </VBox>
    </center>
    <padding>
       <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
    </padding>
+   <bottom>
+      <StackPane prefHeight="50.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+         <children>
+            <Label fx:id="lblVersionText" text="Version : 1.0" StackPane.alignment="BOTTOM_LEFT">
+               <font>
+                  <Font name="System Bold Italic" size="12.0" />
+               </font>
+            </Label>
+            <ImageView fitHeight="37.0" fitWidth="48.0" pickOnBounds="true" preserveRatio="true" StackPane.alignment="BOTTOM_RIGHT">
+               <image>
+                  <Image url="@../drawable/image/logo/logo.png" />
+               </image>
+            </ImageView>
+         </children>
+      </StackPane>
+   </bottom>
 </BorderPane>

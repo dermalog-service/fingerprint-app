@@ -21,7 +21,10 @@ public class MyApplication extends javafx.application.Application {
     @Override
     public void start(Stage stage) throws Exception {
         MyApplication.primaryStage = stage;
-        viewConfigure(stage);
+        primaryStage.setTitle("FINGER PRINT APPLICATION");
+
+
+       // viewConfigure(stage);
 
         PageLoader.loadHomePage(stage);
 
