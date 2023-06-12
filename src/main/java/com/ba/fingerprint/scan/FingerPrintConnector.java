@@ -20,7 +20,7 @@ public class FingerPrintConnector {
         return biometricPassportSdk;
     }
 
-    public static Device openDevice(BiometricPassportSdk sdk)  {
+    public static Device openDevice(BiometricPassportSdk sdk)  { // just for status check
         //open device
         if(device == null){
             try {
@@ -33,6 +33,7 @@ public class FingerPrintConnector {
             throw new FingerPrintConnectException("No supported Fingerprint Device found! Make sure you have a connected Fingerprint Device.");
         }
         device.dispose();
+        sdk.dispose();
         return device;
     }
 }
