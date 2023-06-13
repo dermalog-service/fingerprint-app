@@ -20,7 +20,7 @@ public class ControllerHelper {
         if (Objects.isNull(images) || images.isEmpty()) {
             return ViewUtils.getResourceFromDrawable("default_finger.bmp").toString();
         }
-        Optional<File> any = images.stream().filter(m -> m.getPath().contains(imageName)).findAny();
+        Optional<File> any = images.stream().filter(m -> m.getName().contains(imageName)).findAny();
         if (any.isPresent()) {
             return any.get().toURI().toString();
         }
