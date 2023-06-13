@@ -36,6 +36,7 @@ import java.util.ResourceBundle;
 import static com.ba.fingerprint.base.InfoStatus.*;
 
 public class HomePageSceneController implements Initializable {
+
     private final CompositeDisposable compositeDisposable = new CompositeDisposable();
     private ControllerHelper controllerHelper;
     private Device device;
@@ -185,12 +186,7 @@ public class HomePageSceneController implements Initializable {
                     public void onError(@NonNull Throwable e) {
                         System.out.println("error---");
                         compositeDisposable.clear();
-                        if (e instanceof FingerPrintConnectException) {
-                            System.out.println("Device status ::   " + e.getMessage());
-                            initDeviceStatusError(e.getMessage());
-                            return;
-                        }
-                        e.printStackTrace();
+                        errorTask(e);
                     }
 
                     @Override
@@ -200,6 +196,15 @@ public class HomePageSceneController implements Initializable {
                         compositeDisposable.clear();
                     }
                 });
+    }
+
+    private void errorTask(Throwable e) {
+        if (e instanceof FingerPrintConnectException) {
+            System.out.println("Device status ::   " + e.getMessage());
+            initDeviceStatusError(e.getMessage());
+            return;
+        }
+        e.printStackTrace();
     }
 
     private void disableRHCaptureButton() {

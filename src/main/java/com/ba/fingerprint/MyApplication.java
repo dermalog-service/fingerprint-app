@@ -18,10 +18,13 @@ public class MyApplication extends javafx.application.Application {
     private static Stage primaryStage;
     private final Rectangle2D visualBounds = Screen.getPrimary().getVisualBounds();
 
+
+
     @Override
     public void start(Stage stage) throws Exception {
         MyApplication.primaryStage = stage;
         primaryStage.setTitle("FINGER PRINT APPLICATION");
+
 
 
        // viewConfigure(stage);

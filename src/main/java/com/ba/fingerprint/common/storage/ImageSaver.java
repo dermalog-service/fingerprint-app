@@ -21,7 +21,6 @@ public class ImageSaver {
     private static String path;
 
     static {
-
         try {
             path = ResourceFileInformation.createUserDir();
         } catch (IOException exc) {
@@ -40,17 +39,17 @@ public class ImageSaver {
     }
 
     private static void checkSaveFolder() throws IOException {
-        if(!saveFolder.exists()){
-            if(!saveFolder.mkdirs())
-                throw new IOException("Unable to create directory: "+saveFolder.toString());
+        if (!saveFolder.exists()) {
+            if (!saveFolder.mkdirs())
+                throw new IOException("Unable to create directory: " + saveFolder.toString());
         }
     }
 
 
     public static File writeBytes(String name, byte[] bytes, String suffix) throws IOException {
         checkSaveFolder();
-      //  File f = new File(saveFolder, name + "_" + DATE_FORMAT.format(new Date()) + suffix);
-        File f = new File(saveFolder, name  + suffix);
+        //  File f = new File(saveFolder, name + "_" + DATE_FORMAT.format(new Date()) + suffix);
+        File f = new File(saveFolder, name + suffix);
         writeBytes(f, bytes);
         return f;
     }
@@ -106,9 +105,12 @@ public class ImageSaver {
         initPath(FileConstant.LEFT_HAND_FINAL_PATH);
         initPath(FileConstant.LEFT_RIGHT_THUMB_PREVIEW_PATH);
         initPath(FileConstant.LEFT_RIGHT_THUMB_FINAL_PATH);
+        initPath(FileConstant.LOG_FOLDER);
         System.out.println("All required path successfully created");
     }
-    static  ImageView imageView;
+
+    static ImageView imageView;
+
     private static File initPath(String subFolder) throws IOException {
         checkSaveFolder();
         File dir = new File(saveFolder, subFolder);
@@ -121,15 +123,15 @@ public class ImageSaver {
         return dir;
     }
 
-    public static String getImagePath(String path){
+    public static String getImagePath(String path) {
         File dir = new File(saveFolder, path);
         if (dir.exists()) {
-           return dir.getPath();
+            return dir.getPath();
         }
         return "";
     }
 
-    public static boolean flushImageSaver(){
+    public static boolean flushImageSaver() {
         deleteFiles(FileConstant.LEFT_RIGHT_THUMB_PREVIEW_PATH);
         deleteFiles(FileConstant.LEFT_RIGHT_THUMB_FINAL_PATH);
         deleteFiles(FileConstant.RIGHT_HAND_PREVIEW_PATH);
@@ -138,24 +140,25 @@ public class ImageSaver {
         deleteFiles(FileConstant.LEFT_HAND_FINAL_PATH);
         return true;
     }
-    public static boolean deleteFiles(String directoryPath){
+
+    public static boolean deleteFiles(String directoryPath) {
         File dir = new File(saveFolder, directoryPath);
         if (!dir.exists()) {
             throw new RuntimeException("directory not found");
         }
-        if (!dir.isDirectory()){
+        if (!dir.isDirectory()) {
             throw new RuntimeException("directory not found");
         }
         File[] files = dir.listFiles();
-        if(Objects.isNull(files)){
+        if (Objects.isNull(files)) {
             return true;
         }
-        for(File file: files ){
-            if (!file.isDirectory()){
+        for (File file : files) {
+            if (!file.isDirectory()) {
                 file.delete();
             }
         }
-       return true;
+        return true;
     }
 
 

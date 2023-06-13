@@ -12,4 +12,6 @@ public class FileConstant {
     public static String RIGHT_HAND_FULL_IMAGE_NAME = "fp_right_hand";
     public static String LEFT_HAND_FULL_IMAGE_NAME = "fp_left_hand";
 
+    public static String LOG_FOLDER = "LOG";
+
 }
