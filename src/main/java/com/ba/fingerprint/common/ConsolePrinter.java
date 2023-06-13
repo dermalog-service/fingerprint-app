@@ -1,9 +1,11 @@
 package com.ba.fingerprint.common;
 
+import com.ba.fingerprint.utils.logger.MyLogger;
+
 public class ConsolePrinter {
 
     public static final void print(String message){
-        System.out.println(message);
+        MyLogger.writeLog(message);
     }
 
 
@@ -12,9 +14,9 @@ public class ConsolePrinter {
     }
 
     public static void error(String s, Throwable e, int exit) {
-        System.out.println(s);
+        MyLogger.writeLog(s);
         if (null != e){
-            System.out.println("Reason:");
+            MyLogger.writeLog("Reason:");
             e.printStackTrace();
         }
         if (exit != 0){

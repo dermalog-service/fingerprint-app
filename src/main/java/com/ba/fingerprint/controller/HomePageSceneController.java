@@ -7,6 +7,7 @@ import com.ba.fingerprint.interfaces.DermalogRunner;
 import com.ba.fingerprint.interfaces.FingerprintStatus;
 import com.ba.fingerprint.scan.FingerNFIQScanner;
 import com.ba.fingerprint.scan.FingerPrintConnector;
+import com.ba.fingerprint.utils.logger.MyLogger;
 import com.dermalog.biometricpassportsdk.Device;
 import com.dermalog.biometricpassportsdk.enums.NistFingerPosition;
 import io.reactivex.rxjava3.annotations.NonNull;
@@ -124,7 +125,7 @@ public class HomePageSceneController implements Initializable {
 
         initBtnEvent();
         MyApplication.getPrimaryStage().setOnCloseRequest(we -> {
-            System.out.println("Stage is closing");
+            MyLogger.writeLog("Stage is closing");
             checkFingerprintStatus();
         });
         initObserver();
@@ -148,7 +149,7 @@ public class HomePageSceneController implements Initializable {
             initDeviceStatusSuccess();
         } catch (Exception e) {
             if (e instanceof FingerPrintConnectException) {
-                System.out.println("Device status ::   " + e.getMessage());
+                MyLogger.writeLog("Device status ::   " + e.getMessage());
                 initDeviceStatusError(e.getMessage());
             }
         }
@@ -172,7 +173,7 @@ public class HomePageSceneController implements Initializable {
                 .subscribe(new Observer<Object>() {
                     @Override
                     public void onSubscribe(@NonNull Disposable d) {
-                        System.out.println("ssssss");
+                        MyLogger.writeLog("ssssss");
                         compositeDisposable.add(d);
                         disableRHCaptureButton();
                     }
@@ -184,14 +185,14 @@ public class HomePageSceneController implements Initializable {
 
                     @Override
                     public void onError(@NonNull Throwable e) {
-                        System.out.println("error---");
+                        MyLogger.writeLog("error---");
                         compositeDisposable.clear();
                         errorTask(e);
                     }
 
                     @Override
                     public void onComplete() {
-                        System.out.println("success...");
+                        MyLogger.writeLog("success...");
                         rhCapture.setDisable(false);
                         compositeDisposable.clear();
                     }
@@ -200,7 +201,7 @@ public class HomePageSceneController implements Initializable {
 
     private void errorTask(Throwable e) {
         if (e instanceof FingerPrintConnectException) {
-            System.out.println("Device status ::   " + e.getMessage());
+            MyLogger.writeLog("Device status ::   " + e.getMessage());
             initDeviceStatusError(e.getMessage());
             return;
         }
@@ -217,7 +218,7 @@ public class HomePageSceneController implements Initializable {
 
     private void captureStart(@NonNull ObservableEmitter<Object> emitter) {
         try {
-            System.out.println("device: start");
+            MyLogger.writeLog("device: start");
             initDeviceStatusSuccess();
             DermalogRunner runner = new FingerNFIQScanner();
             runner.setOnRightHandFingerStatus(new FingerprintStatus() {
@@ -235,7 +236,7 @@ public class HomePageSceneController implements Initializable {
 
                 @Override
                 public void onCompleted(List<File> images) {
-                    System.out.println("onComplete....");
+                    MyLogger.writeLog("onComplete....");
                     updateRHFingerImages(images);
                     updateCaptureStatus(lblRHCaptureStatus,SUCCESS,"Fingerprint successfully captured...");
                     runner.stopCapture();
@@ -247,7 +248,7 @@ public class HomePageSceneController implements Initializable {
                 }
             });
             runner.start();
-            System.out.println("device: stop");
+            MyLogger.writeLog("device: stop");
         } catch (Exception e) {
             emitter.onError(e);
         }

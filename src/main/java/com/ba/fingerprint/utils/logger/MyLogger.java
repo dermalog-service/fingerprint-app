@@ -7,14 +7,18 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Date;
+import java.util.Objects;
 
 import static com.ba.fingerprint.common.storage.ImageSaver.DATE_FORMAT;
 import static com.ba.fingerprint.common.storage.ImageSaver.LOG_FORMAT;
 
 public class MyLogger {
-    public static boolean logEnabled = false;
+    public static Boolean logEnabled = false;
 
     public static void writeLog(String data) {
+        if(Objects.isNull(logEnabled)){
+            return;
+        }
         if (logEnabled) {
             writeToFile(data, FileConstant.LOG_FOLDER);
         }else {

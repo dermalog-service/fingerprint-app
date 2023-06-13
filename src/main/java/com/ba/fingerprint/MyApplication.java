@@ -26,8 +26,6 @@ public class MyApplication extends javafx.application.Application {
         MyApplication.primaryStage = stage;
         primaryStage.setTitle("FINGER PRINT APPLICATION");
 
-        MyLogger.writeLog("Hello I am logger");
-
        // viewConfigure(stage);
 
         PageLoader.loadHomePage(stage);
@@ -61,11 +59,11 @@ public class MyApplication extends javafx.application.Application {
         //  testApi();
 
 
-        System.out.println("Application is running....");
+        MyLogger.writeLog("Application is running....");
         SystemInfo.printSystemInfo();
         AppLanguage.setLocale(Locale.US);
         launch(args);
-        System.out.println("Application is stopped....");
+        MyLogger.writeLog("Application is stopped....");
 
     }
 
@@ -74,17 +72,17 @@ public class MyApplication extends javafx.application.Application {
         homeViewModel.fetchUserData(1, new FetchDataStatus<User>() {
             @Override
             public void loading(User data) {
-                System.out.println("loading==> " + data);
+                MyLogger.writeLog("loading==> " + data);
             }
 
             @Override
             public void success(User data) {
-                System.out.println("success==> " + data);
+                MyLogger.writeLog("success==> " + data);
             }
 
             @Override
             public void error(String msg, User data) {
-                System.out.println("error==> " + msg);
+                MyLogger.writeLog("error==> " + msg);
 
             }
         });
@@ -92,17 +90,17 @@ public class MyApplication extends javafx.application.Application {
 //        homeViewModel.fetchUserDataSimple(1, new FetchDataStatus<User>() {
 //            @Override
 //            public void loading(User data) {
-//                System.out.println("Simple.loading==> "+data);
+//                MyLogger.writeLog("Simple.loading==> "+data);
 //            }
 //
 //            @Override
 //            public void success(User data) {
-//                System.out.println("Simple.success==> "+data);
+//                MyLogger.writeLog("Simple.success==> "+data);
 //            }
 //
 //            @Override
 //            public void error(String msg, User data) {
-//                System.out.println("Simple.error==> "+msg);
+//                MyLogger.writeLog("Simple.error==> "+msg);
 //
 //            }
 //        });
