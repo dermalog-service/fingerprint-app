@@ -55,7 +55,7 @@
                                     <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                                  </padding>
                               </Label>
-                              <Button fx:id="rhReset" mnemonicParsing="false" text="Reset" StackPane.alignment="CENTER_RIGHT">
+                              <Button fx:id="rhReset" disable="true" mnemonicParsing="false" text="Reset" StackPane.alignment="CENTER_RIGHT">
                                  <StackPane.margin>
                                     <Insets right="5.0" />
                                  </StackPane.margin>
@@ -215,7 +215,7 @@
                                     <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                                  </padding>
                               </Label>
-                              <Button fx:id="lhReset" mnemonicParsing="false" text="Reset" StackPane.alignment="CENTER_RIGHT">
+                              <Button fx:id="lhReset" disable="true" mnemonicParsing="false" text="Reset" StackPane.alignment="CENTER_RIGHT">
                                  <StackPane.margin>
                                     <Insets right="5.0" />
                                  </StackPane.margin>
@@ -375,7 +375,7 @@
                                     <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                                  </padding>
                               </Label>
-                              <Button fx:id="lrThumbReset" mnemonicParsing="false" text="Reset" StackPane.alignment="CENTER_RIGHT">
+                              <Button fx:id="lrThumbReset" disable="true" mnemonicParsing="false" text="Reset" StackPane.alignment="CENTER_RIGHT">
                                  <StackPane.margin>
                                     <Insets right="5.0" />
                                  </StackPane.margin>

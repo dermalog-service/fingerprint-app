@@ -1,4 +1,4 @@
-package com.ba.fingerprint.model;
+package com.ba.fingerprint.interfaces;
 
 public interface OnButtonClickListener {
     void onButtonClick(String string);
