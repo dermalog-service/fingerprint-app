@@ -84,9 +84,9 @@
                         </StackPane>
                         <StackPane prefHeight="20.0" prefWidth="200.0" style="-fx-background-color: F5EFE7;">
                            <children>
-                              <Label fx:id="lblRHCaptureStatus" text="Please retry...">
+                              <Label fx:id="lblRHCaptureStatus">
                                  <font>
-                                    <Font size="13.0" />
+                                    <Font name="System Bold Italic" size="14.0" />
                                  </font>
                                  <padding>
                                     <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
@@ -244,9 +244,9 @@
                         </StackPane>
                         <StackPane prefHeight="20.0" prefWidth="200.0" style="-fx-background-color: F5EFE7;">
                            <children>
-                              <Label fx:id="lblLHCaptureStatus" text="Please retry...">
+                              <Label fx:id="lblLHCaptureStatus">
                                  <font>
-                                    <Font size="13.0" />
+                                    <Font name="System Bold Italic" size="14.0" />
                                  </font>
                                  <padding>
                                     <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
@@ -404,9 +404,9 @@
                         </StackPane>
                         <StackPane prefHeight="20.0" prefWidth="200.0" style="-fx-background-color: F5EFE7;">
                            <children>
-                              <Label fx:id="lblLRThumbCuptureStatus" text="Please retry...">
+                              <Label fx:id="lblLRThumbCuptureStatus">
                                  <font>
-                                    <Font size="13.0" />
+                                    <Font name="System Bold Italic" size="14.0" />
                                  </font>
                                  <padding>
                                     <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />

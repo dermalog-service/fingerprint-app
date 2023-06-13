@@ -1,18 +1,17 @@
 package com.ba.fingerprint.controller;
 
 import com.ba.fingerprint.MyApplication;
+import com.ba.fingerprint.base.InfoStatus;
 import com.ba.fingerprint.exception.FingerPrintConnectException;
 import com.ba.fingerprint.interfaces.DermalogRunner;
 import com.ba.fingerprint.interfaces.FingerprintStatus;
 import com.ba.fingerprint.scan.FingerNFIQScanner;
 import com.ba.fingerprint.scan.FingerPrintConnector;
-import com.dermalog.biometricpassportsdk.BiometricPassportException;
 import com.dermalog.biometricpassportsdk.Device;
 import com.dermalog.biometricpassportsdk.enums.NistFingerPosition;
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.core.ObservableEmitter;
-import io.reactivex.rxjava3.core.ObservableOnSubscribe;
 import io.reactivex.rxjava3.core.Observer;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -27,11 +26,14 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.paint.Paint;
 
 import java.io.File;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
+
+import static com.ba.fingerprint.base.InfoStatus.*;
 
 public class HomePageSceneController implements Initializable {
     private final CompositeDisposable compositeDisposable = new CompositeDisposable();
@@ -112,6 +114,8 @@ public class HomePageSceneController implements Initializable {
     @FXML
     private Label lblVersionText;
 
+    private Observable<Object> rightHandCapture;
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         controllerHelper = new ControllerHelper();
@@ -121,6 +125,14 @@ public class HomePageSceneController implements Initializable {
         MyApplication.getPrimaryStage().setOnCloseRequest(we -> {
             System.out.println("Stage is closing");
             checkFingerprintStatus();
+        });
+        initObserver();
+    }
+
+    private void initObserver() {
+        rightHandCapture = Observable.create(emitter -> {
+            captureStart(emitter);
+            emitter.onComplete();
         });
     }
 
@@ -132,77 +144,86 @@ public class HomePageSceneController implements Initializable {
     private void checkFingerprintStatus() {
         try {
             this.device = FingerPrintConnector.openDevice(FingerPrintConnector.getBiometricPassportSdk());
-            controllerHelper.initDeviceStatus(lblDeviceStatus, "Device connected..", "#08f834");
+            initDeviceStatusSuccess();
         } catch (Exception e) {
             if (e instanceof FingerPrintConnectException) {
                 System.out.println("Device status ::   " + e.getMessage());
-                controllerHelper.initDeviceStatus(lblDeviceStatus, e.getMessage(), "CD1818");
+                initDeviceStatusError(e.getMessage());
             }
         }
     }
+
+
 
 
     private void capture(ActionEvent actionEvent) {
         final Node source = (Node) actionEvent.getSource();
         final String ID = source.getId();
         if (ID.equals(rhCapture.getId())) {
-            rhCapture.setDisable(true);
-            Observable<Object> objectObservable = Observable.create(new ObservableOnSubscribe<Object>() {
-                @Override
-                public void subscribe(@NonNull ObservableEmitter<Object> emitter) throws Throwable {
-                    captureStart(emitter);
-                    emitter.onComplete();
-                }
-            });
-
-
-            objectObservable
-                    .subscribeOn(Schedulers.io())
-                    .observeOn(Schedulers.computation())
-                    .subscribe(new Observer<Object>() {
-                        @Override
-                        public void onSubscribe(@NonNull Disposable d) {
-                            System.out.println("ssssss");
-                            compositeDisposable.add(d);
-                            rhCapture.setDisable(true);
-                        }
-
-                        @Override
-                        public void onNext(@NonNull Object o) {
-
-                        }
-
-                        @Override
-                        public void onError(@NonNull Throwable e) {
-                            System.out.println("error");
-                            compositeDisposable.clear();
-                            if (e instanceof FingerPrintConnectException) {
-                                System.out.println("Device status ::   " + e.getMessage());
-                                errorStatus(e.getMessage());
-                                return;
-                            }
-                            e.printStackTrace();
-                        }
-
-                        @Override
-                        public void onComplete() {
-                            System.out.println("success...");
-                            rhCapture.setDisable(false);
-                            compositeDisposable.clear();
-                        }
-                    });
-
+            rightHandCaptureSubscribe();
         }
 
     }
 
+    private void rightHandCaptureSubscribe() {
+        rightHandCapture.subscribeOn(Schedulers.io())
+                .observeOn(Schedulers.computation())
+                .subscribe(new Observer<Object>() {
+                    @Override
+                    public void onSubscribe(@NonNull Disposable d) {
+                        System.out.println("ssssss");
+                        compositeDisposable.add(d);
+                        disableRHCaptureButton();
+                    }
+
+                    @Override
+                    public void onNext(@NonNull Object o) {
+
+                    }
+
+                    @Override
+                    public void onError(@NonNull Throwable e) {
+                        System.out.println("error---");
+                        compositeDisposable.clear();
+                        if (e instanceof FingerPrintConnectException) {
+                            System.out.println("Device status ::   " + e.getMessage());
+                            initDeviceStatusError(e.getMessage());
+                            return;
+                        }
+                        e.printStackTrace();
+                    }
+
+                    @Override
+                    public void onComplete() {
+                        System.out.println("success...");
+                        rhCapture.setDisable(false);
+                        compositeDisposable.clear();
+                    }
+                });
+    }
+
+    private void disableRHCaptureButton() {
+        Platform.runLater(() -> rhCapture.setDisable(true));
+    }
+
+    private void enableRHCaptureButton() {
+        Platform.runLater(() -> rhCapture.setDisable(false));
+    }
+
     private void captureStart(@NonNull ObservableEmitter<Object> emitter) {
         try {
-            System.out.println("ssss: start");
+            System.out.println("device: start");
+            initDeviceStatusSuccess();
             DermalogRunner runner = new FingerNFIQScanner();
             runner.setOnRightHandFingerStatus(new FingerprintStatus() {
                 @Override
+                public void onStart(String message) {
+                    updateCaptureStatus(lblRHCaptureStatus,INFO,message);
+                }
+
+                @Override
                 public void onPreview(File image) {
+                    updateCaptureStatus(lblRHCaptureStatus,INFO,"Please retry...");
                     Image img = new Image(image.toURI().toString());
                     updateRHPreviewImage(img);
                 }
@@ -211,18 +232,40 @@ public class HomePageSceneController implements Initializable {
                 public void onCompleted(List<File> images) {
                     System.out.println("onComplete....");
                     updateRHFingerImages(images);
-                    try {
-                        runner.stopCapture();
-                    } catch (BiometricPassportException e) {
-                        emitter.onError(e);
-                    }
+                    updateCaptureStatus(lblRHCaptureStatus,SUCCESS,"Fingerprint successfully captured...");
+                    runner.stopCapture();
+                }
+
+                @Override
+                public void onError(FingerPrintConnectException connectException) {
+                    emitter.onError(connectException);
                 }
             });
             runner.start();
-            System.out.println("ssss: start end");
+            System.out.println("device: stop");
         } catch (Exception e) {
             emitter.onError(e);
         }
+    }
+
+    private void updateCaptureStatus(Label label, InfoStatus infoStatus, String message) {
+        Platform.runLater(()->{
+            switch (infoStatus){
+                case INFO:
+                    label.setText(message);
+                    label.setTextFill(Paint.valueOf(INFO.getColor()));
+                    break;
+                case SUCCESS:
+                    label.setText(message);
+                    label.setTextFill(Paint.valueOf(SUCCESS.getColor()));
+                    break;
+                case ERROR:
+                    label.setText(message);
+                    label.setTextFill(Paint.valueOf(ERROR.getColor()));
+                    break;
+            }
+        });
+
     }
 
     private void updateRHFingerImages(List<File> images) {
@@ -239,14 +282,16 @@ public class HomePageSceneController implements Initializable {
         Platform.runLater(() -> rhPreviewImg.setImage(img));
     }
 
-    private void errorStatus(String msg) {
+    private void initDeviceStatusError(String msg) {
         Platform.runLater(() -> {
-            controllerHelper.initDeviceStatus(lblDeviceStatus, msg, "CD1818");
-            rhCapture.setDisable(false);
+            controllerHelper.initDeviceStatus(lblDeviceStatus, msg, ERROR.getColor());
+            enableRHCaptureButton();
         });
-
-
     }
 
-
+    private void initDeviceStatusSuccess() {
+        Platform.runLater(() -> {
+            controllerHelper.initDeviceStatus(lblDeviceStatus, "Device connected..", SUCCESS.getColor());
+        });
+    }
 }

@@ -1,7 +1,7 @@
 package com.ba.fingerprint;
 
 import com.ba.fingerprint.callback.FetchDataStatus;
-import com.ba.fingerprint.common.ImageSaver;
+import com.ba.fingerprint.common.storage.ImageSaver;
 import com.ba.fingerprint.model.User;
 import com.ba.fingerprint.utils.PageLoader;
 import com.ba.fingerprint.utils.lacalization.AppLanguage;

@@ -2,7 +2,7 @@ package com.ba.fingerprint.scan;
 
 import com.ba.fingerprint.common.ConsolePrinter;
 import com.ba.fingerprint.common.DeviceHelper;
-import com.ba.fingerprint.common.FileConstant;
+import com.ba.fingerprint.common.storage.FileConstant;
 import com.ba.fingerprint.common.NFIQFingerAllow;
 import com.ba.fingerprint.exception.FingerPrintConnectException;
 import com.ba.fingerprint.interfaces.DermalogRunner;
@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CountDownLatch;
 
-import static com.ba.fingerprint.common.ImageSaver.saveImage;
+import static com.ba.fingerprint.common.storage.ImageSaver.saveImage;
 
 
 public class FingerNFIQScanner implements DermalogRunner {
@@ -89,7 +89,7 @@ public class FingerNFIQScanner implements DermalogRunner {
 
 
     @Override
-    public void stopCapture() throws BiometricPassportException {
+    public void stopCapture() {
         if (device != null) {
             stop();
         }
@@ -97,6 +97,11 @@ public class FingerNFIQScanner implements DermalogRunner {
 
     public void stop() {
         System.out.println("Stop executed");
+        try {
+            device.stopCapture();
+        } catch (BiometricPassportException e) {
+            e.printStackTrace();
+        }
         finished.countDown();
     }
 
@@ -134,8 +139,6 @@ public class FingerNFIQScanner implements DermalogRunner {
     }
 
 
-
-
     private class FingerAutoDetectCallback implements DeviceCallback {
         @Override
         public void onCall(Device device, DeviceCallbackEventArgument deviceCallbackEventArgument) {
@@ -143,7 +146,9 @@ public class FingerNFIQScanner implements DermalogRunner {
             ConsolePrinter.print("Device " + device + " received CallbackEvent: " + eventId.name());
             switch (eventId) {
                 case START:
-                    ConsolePrinter.print("Please place your Fingers onto the Scanner");
+                    String msg = "Please place your Fingers onto the Scanner.";
+                    ConsolePrinter.print(msg);
+                    fireStartEvent(msg);
                     break;
                 case FINGER_IMAGE:
                     break;
@@ -182,12 +187,13 @@ public class FingerNFIQScanner implements DermalogRunner {
                     }
                     break;
                 case FINGER_REMOVE:
-                   //    stop();
+                    //    stop();
                     break;
 
                 case ERROR:
                     ErrorArgument error = DeviceHelper.findArgumentByClass(deviceCallbackEventArgument, ErrorArgument.class);
                     ConsolePrinter.error(error.getReturnCode() + " : " + error.getMessage(), null);
+                    initErrorException(error);
                     stop();
                     break;
 
@@ -196,6 +202,34 @@ public class FingerNFIQScanner implements DermalogRunner {
             }
         }
     }
+
+    private void initErrorException(ErrorArgument error) {
+        if (rightHandFingerStatus != null) {
+            rightHandFingerStatus.onError(new FingerPrintConnectException(error.getMessage()));
+        }
+        if (leftHandFingerStatus != null) {
+            leftHandFingerStatus.onError(new FingerPrintConnectException(error.getMessage()));
+        }
+        if (leftRightThumbStatus != null) {
+            leftRightThumbStatus.onError(new FingerPrintConnectException(error.getMessage()));
+        }
+    }
+
+    private void fireStartEvent(String message) {
+        if (rightHandFingerStatus != null) {
+            rightHandFingerStatus.onStart(message);
+        }
+        if (leftHandFingerStatus != null) {
+            leftHandFingerStatus.onStart(message);
+        }
+        if (leftRightThumbStatus != null) {
+            leftRightThumbStatus.onStart(message);
+        }
+    }
+
+
+
+
 
     private void saveLeftRightThumb(FingerprintSegmentationArgument segments, ImageArgument image) {
         if (leftRightThumbStatus == null) {

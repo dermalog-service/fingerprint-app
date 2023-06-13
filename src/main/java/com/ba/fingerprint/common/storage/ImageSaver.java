@@ -1,5 +1,6 @@
-package com.ba.fingerprint.common;
+package com.ba.fingerprint.common.storage;
 
+import com.ba.fingerprint.common.ConsolePrinter;
 import com.dermalog.biometricpassportsdk.utils.BufferedImageUtil;
 import com.dermalog.biometricpassportsdk.wrapped.BitmapInfoHeaderData;
 import com.dermalog.biometricpassportsdk.wrapped.arguments.ImageArgument;
@@ -17,8 +18,19 @@ public class ImageSaver {
     public static SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy_MM_dd_HH_mm_ss_SS");
 
     public static String IMAGE_SUFFIX = ".bmp";
+    private static String path;
 
-    private static File saveFolder = new File("ImageSaver");
+    static {
+
+        try {
+            path = ResourceFileInformation.createUserDir();
+        } catch (IOException exc) {
+            // TODO Auto-generated catch block
+            exc.printStackTrace();
+        }
+    }
+
+    private static File saveFolder = new File(path);
 
     public static void setSaveFolder(File folder) {
         if (null != folder && folder.isDirectory()) {

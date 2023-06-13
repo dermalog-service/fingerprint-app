@@ -1,10 +1,8 @@
 package com.ba.fingerprint.interfaces;
 
-import com.dermalog.biometricpassportsdk.BiometricPassportException;
-
 public interface DermalogRunner {
     void start();
-    void stopCapture() throws BiometricPassportException;
+    void stopCapture();
 
     void setOnLeftRightThumbFingerStatus(FingerprintStatus leftRightThumbStatus);
 
