@@ -239,7 +239,7 @@ public class FingerNFIQScanner implements DermalogRunner {
         leftRightThumbStatus.onPreview(saveImage(FileConstant.LEFT_RIGHT_THUMB_PREVIEW_PATH, FileConstant.LEFT_RIGHT_THUMB_FULL_IMAGE_NAME, image));
         //preview
         if (isValidMinutiaLabel(segments.getFingerprintSegments())) {
-            MyLogger.writeLog("LeftRightThumb :: ======================================================================= validate end =============================================================");
+            MyLogger.writeLog("LeftRightThumb :: ======================= VALIDATE END ===================");
             List<File> files = new ArrayList<>();
             files.add(saveImage(FileConstant.LEFT_RIGHT_THUMB_FINAL_PATH, FileConstant.LEFT_RIGHT_THUMB_FULL_IMAGE_NAME, image)); //full-image
             for (FingerprintSegment fs : segments.getFingerprintSegments()) {
@@ -255,7 +255,7 @@ public class FingerNFIQScanner implements DermalogRunner {
         }
         leftHandFingerStatus.onPreview(saveImage(FileConstant.LEFT_HAND_PREVIEW_PATH, FileConstant.LEFT_HAND_FULL_IMAGE_NAME, image));  //preview
         if (isValidMinutiaLabel(segments.getFingerprintSegments())) {
-            MyLogger.writeLog("LeftHand :: =================================== validate end  =======================");
+            MyLogger.writeLog("LeftHand :: =================================== VALIDATE END  =======================");
             List<File> files = new ArrayList<>();
             files.add(saveImage(FileConstant.LEFT_HAND_FINAL_PATH, FileConstant.LEFT_HAND_FULL_IMAGE_NAME, image)); //full-image
             for (FingerprintSegment fs : segments.getFingerprintSegments()) {
@@ -271,7 +271,7 @@ public class FingerNFIQScanner implements DermalogRunner {
         }
         rightHandFingerStatus.onPreview(saveImage(FileConstant.RIGHT_HAND_PREVIEW_PATH, FileConstant.RIGHT_HAND_FULL_IMAGE_NAME, image)); //preview
         if (isValidMinutiaLabel(segments.getFingerprintSegments())) {
-            MyLogger.writeLog("RightHand :: ======================================= validate end =======================================");
+            MyLogger.writeLog("RightHand :: ======================================= VALIDATE END =======================================");
             List<File> files = new ArrayList<>();
             files.add(saveImage(FileConstant.RIGHT_HAND_FINAL_PATH, FileConstant.RIGHT_HAND_FULL_IMAGE_NAME, image)); //full-image
             for (FingerprintSegment fs : segments.getFingerprintSegments()) {
