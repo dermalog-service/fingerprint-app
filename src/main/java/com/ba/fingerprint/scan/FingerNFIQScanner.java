@@ -47,6 +47,8 @@ public class FingerNFIQScanner implements DermalogRunner {
 
     private Decoder imageDecoder;
 
+    private boolean stopFingerDevice; //it's custom as we detect some bug form fingerprint sdk.
+
     public FingerNFIQScanner() throws BiometricPassportException, DICException {
         sdk = new BiometricPassportSdk();
         imageDecoder = new Decoder();
@@ -56,9 +58,6 @@ public class FingerNFIQScanner implements DermalogRunner {
         try {
             sdk = FingerPrintConnector.getBiometricPassportSdk();
 
-//            if (sdk.getPointer() == null) {
-//                sdk = new BiometricPassportSdk();
-//            }
             //open device
             device = DeviceHelper.openFirstFingerprintDevice(sdk);
             if (null == device) {
@@ -75,8 +74,10 @@ public class FingerNFIQScanner implements DermalogRunner {
             finished.await();
 
             device.stopCapture();
-        } catch (BiometricPassportException | InterruptedException e) {
+        } catch (BiometricPassportException e) {
             ConsolePrinter.error("Exception on Tutorial Start", e);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
         } finally {
             if (null != device) {
                 device.dispose();
@@ -97,12 +98,10 @@ public class FingerNFIQScanner implements DermalogRunner {
 
     public void stop() {
         System.out.println("Stop executed");
-        try {
-            device.stopCapture();
-        } catch (BiometricPassportException e) {
-            e.printStackTrace();
-        }
+        this.stopFingerDevice = true;
         finished.countDown();
+
+        System.out.println("release thread------->");
     }
 
     private void calculateNFIQ2(int index, NistFingerPosition nistFingerPosition, BitmapInfoHeaderData bitmapInfoHeaderData) {
@@ -153,6 +152,10 @@ public class FingerNFIQScanner implements DermalogRunner {
                 case FINGER_IMAGE:
                     break;
                 case FINGER_DETECT:
+                    System.out.println("Finger detector status :: "+stopFingerDevice);
+                    if(stopFingerDevice){
+                        return;
+                    }
                     ImageArgument image = DeviceHelper.findArgumentByClass(deviceCallbackEventArgument, ImageArgument.class);
                     FingerprintSegmentationArgument segments = DeviceHelper.findArgumentByClass(deviceCallbackEventArgument, FingerprintSegmentationArgument.class);
 
@@ -187,7 +190,7 @@ public class FingerNFIQScanner implements DermalogRunner {
                     }
                     break;
                 case FINGER_REMOVE:
-                    //    stop();
+                    //  stop();
                     break;
 
                 case ERROR:
@@ -226,9 +229,6 @@ public class FingerNFIQScanner implements DermalogRunner {
             leftRightThumbStatus.onStart(message);
         }
     }
-
-
-
 
 
     private void saveLeftRightThumb(FingerprintSegmentationArgument segments, ImageArgument image) {
@@ -424,14 +424,17 @@ public class FingerNFIQScanner implements DermalogRunner {
     }
 
     public void setOnLeftRightThumbFingerStatus(FingerprintStatus leftRightThumbStatus) {
+        this.stopFingerDevice = false;
         this.leftRightThumbStatus = leftRightThumbStatus;
     }
 
     public void setOnRightHandFingerStatus(FingerprintStatus rightHandFingerStatus) {
+        this.stopFingerDevice = false;
         this.rightHandFingerStatus = rightHandFingerStatus;
     }
 
     public void setOnLeftHandFingerStatus(FingerprintStatus leftHandFingerStatus) {
+        this.stopFingerDevice = false;
         this.leftHandFingerStatus = leftHandFingerStatus;
     }
 
