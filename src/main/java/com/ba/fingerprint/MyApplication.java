@@ -5,6 +5,7 @@ import com.ba.fingerprint.common.storage.ImageSaver;
 import com.ba.fingerprint.model.User;
 import com.ba.fingerprint.utils.PageLoader;
 import com.ba.fingerprint.utils.lacalization.AppLanguage;
+import com.ba.fingerprint.utils.logger.MyLogger;
 import com.ba.fingerprint.utils.system.SystemInfo;
 import com.ba.fingerprint.viewmodel.HomeViewModel;
 import javafx.geometry.Rectangle2D;
@@ -25,7 +26,7 @@ public class MyApplication extends javafx.application.Application {
         MyApplication.primaryStage = stage;
         primaryStage.setTitle("FINGER PRINT APPLICATION");
 
-
+        MyLogger.writeLog("Hello I am logger");
 
        // viewConfigure(stage);
 

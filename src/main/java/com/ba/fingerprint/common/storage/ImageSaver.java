@@ -16,20 +16,21 @@ import java.util.Objects;
 public class ImageSaver {
 
     public static SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy_MM_dd_HH_mm_ss_SS");
+    public static SimpleDateFormat LOG_FORMAT = new SimpleDateFormat("yyyy-MM-dd :: HH:mm:ss:SS");
 
     public static String IMAGE_SUFFIX = ".bmp";
-    private static String path;
+    public static String HOME_PATH;
 
     static {
         try {
-            path = ResourceFileInformation.createUserDir();
+            HOME_PATH = ResourceFileInformation.createUserDir();
         } catch (IOException exc) {
             // TODO Auto-generated catch block
             exc.printStackTrace();
         }
     }
 
-    private static File saveFolder = new File(path);
+    private static File saveFolder = new File(HOME_PATH);
 
     public static void setSaveFolder(File folder) {
         if (null != folder && folder.isDirectory()) {
