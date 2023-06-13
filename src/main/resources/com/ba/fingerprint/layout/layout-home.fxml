@@ -23,7 +23,7 @@
                         <Font name="System Bold" size="16.0" />
                      </font>
                   </Label>
-                  <Button mnemonicParsing="false" prefWidth="80.0" text="Submit" StackPane.alignment="CENTER_RIGHT">
+                  <Button fx:id="btnSubmit" mnemonicParsing="false" prefWidth="80.0" text="Submit" StackPane.alignment="CENTER_RIGHT">
                      <padding>
                         <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                      </padding>

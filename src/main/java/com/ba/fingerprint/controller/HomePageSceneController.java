@@ -61,6 +61,9 @@ public class HomePageSceneController implements Initializable {
     private Button rhReset;
 
     @FXML
+    private Button btnSubmit;
+
+    @FXML
     private Button rhCapture;
 
     @FXML
@@ -169,6 +172,15 @@ public class HomePageSceneController implements Initializable {
 
         lrThumbCapture.setOnAction(this::capture);
         lrThumbReset.setOnAction(this::resetBtn);
+
+
+        btnSubmit.setOnAction(event -> {
+            rhResetTask();
+            lhResetTask();
+            lrThumbResetTask();
+            dialogShow("Task has been completed..");
+        });
+
     }
 
     private void resetBtn(ActionEvent actionEvent) {
