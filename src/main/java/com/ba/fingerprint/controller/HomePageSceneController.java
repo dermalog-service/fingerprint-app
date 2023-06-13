@@ -127,10 +127,12 @@ public class HomePageSceneController implements Initializable {
     private Label lblVersionText;
 
     private Observable<Object> rightHandCapture;
+    private Observable<Object> leftHandCapture;
+    private Observable<Object> leftRightThumbCapture;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        fingerDeviceStatus = new FingerDeviceStatus(false,"");
+        fingerDeviceStatus = new FingerDeviceStatus(false, "");
         controllerHelper = new ControllerHelper();
         checkFingerprintStatus();
 
@@ -145,6 +147,15 @@ public class HomePageSceneController implements Initializable {
     private void initObserver() {
         rightHandCapture = Observable.create(emitter -> {
             captureStartForRightHand(emitter);
+            emitter.onComplete();
+        });
+        leftHandCapture = Observable.create(emitter -> {
+            captureStartForLeftHand(emitter);
+            emitter.onComplete();
+        });
+
+        leftRightThumbCapture = Observable.create(emitter -> {
+            captureStartForLefRightThumb(emitter);
             emitter.onComplete();
         });
     }
@@ -165,6 +176,17 @@ public class HomePageSceneController implements Initializable {
         final String ID = source.getId();
         if (ID.equals(rhReset.getId())) {
             rhResetTask();
+            return;
+        }
+
+        if (ID.equals(lhReset.getId())) {
+            lhResetTask();
+            return;
+        }
+
+        if (ID.equals(lrThumbReset.getId())) {
+            lrThumbResetTask();
+            return;
         }
 
     }
@@ -175,9 +197,31 @@ public class HomePageSceneController implements Initializable {
         ImageSaver.deleteFiles(FileConstant.RIGHT_HAND_FINAL_PATH);
         ImageSaver.deleteFiles(FileConstant.RIGHT_HAND_PREVIEW_PATH);
         updateCaptureStatus(lblRHCaptureStatus, NONE, null);
-        updateRHPreviewImage(null);
+        updateReviewImage(rhPreviewImg, null);
         updateRHFingerImages(new ArrayList<>());
         MyLogger.writeLog("RIGHT HAND RESET TASK SUCCESS");
+    }
+
+    private void lhResetTask() {
+        enableLHCaptureButton();
+        disableLeftHandResetButton();
+        ImageSaver.deleteFiles(FileConstant.LEFT_HAND_FINAL_PATH);
+        ImageSaver.deleteFiles(FileConstant.LEFT_HAND_PREVIEW_PATH);
+        updateCaptureStatus(lblLHCaptureStatus, NONE, null);
+        updateReviewImage(lhPreviewImg, null);
+        updateLHFingerImages(new ArrayList<>());
+        MyLogger.writeLog("LEFT HAND RESET TASK SUCCESS");
+    }
+
+    private void lrThumbResetTask() {
+        enableLRThumbCaptureButton();
+        disableLeftRightThumbResetButton();
+        ImageSaver.deleteFiles(FileConstant.LEFT_RIGHT_THUMB_FINAL_PATH);
+        ImageSaver.deleteFiles(FileConstant.LEFT_RIGHT_THUMB_PREVIEW_PATH);
+        updateCaptureStatus(lblLRThumbCuptureStatus, NONE, null);
+        updateReviewImage(lrThumbPreviewImg, null);
+        updateLRThumbFingerImages(new ArrayList<>());
+        MyLogger.writeLog("LEFT RIGHT THUMB RESET TASK SUCCESS");
     }
 
 
@@ -198,24 +242,33 @@ public class HomePageSceneController implements Initializable {
         final Node source = (Node) actionEvent.getSource();
         final String ID = source.getId();
 
-        if(fingerDeviceStatus.getIsBusy()){
+        if (fingerDeviceStatus.getIsBusy()) {
             MyLogger.writeLog(fingerDeviceStatus.getCause());
             dialogShow(fingerDeviceStatus.getCause());
             return;
         }
 
         if (ID.equals(rhCapture.getId())) {
+            MyLogger.writeLog("CLICK ON RIGHT HAND CAPTURE BUTTON");
             rightHandCaptureSubscribe();
             return;
         }
 
-        if(ID.equals(lhCapture.getId())){
+        if (ID.equals(lhCapture.getId())) {
+            MyLogger.writeLog("CLICK ON LEFT HAND CAPTURE BUTTON");
+            leftHandCaptureSubscribe();
+            return;
+        }
 
+        if (ID.equals(lrThumbCapture.getId())) {
+            MyLogger.writeLog("CLICK ON LEFT RIGHT THUMB CAPTURE BUTTON");
+            leftRightThumbCaptureSubscribe();
+            return;
         }
 
     }
 
-    private void dialogShow(String msg){
+    private void dialogShow(String msg) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle(null);
         alert.setHeaderText(null);
@@ -232,7 +285,7 @@ public class HomePageSceneController implements Initializable {
                         compositeDisposable.add(d);
                         disableRHCaptureButton();
                         disableRightHandResetButton();
-                        fingerDeviceStatus =  new FingerDeviceStatus(true, MessageText.RIGHT_HAND_DEVICE_STATUS);
+                        fingerDeviceStatus = new FingerDeviceStatus(true, MessageText.RIGHT_HAND_DEVICE_STATUS);
                     }
 
                     @Override
@@ -252,7 +305,77 @@ public class HomePageSceneController implements Initializable {
                         MyLogger.writeLog("RIGHT HAND FINGER CAPTURE SUCCESS");
                         compositeDisposable.clear();
                         enableRightHandResetButton();
-                        fingerDeviceStatus =  new FingerDeviceStatus(false, "");
+                        fingerDeviceStatus = new FingerDeviceStatus(false, "");
+                    }
+                });
+    }
+
+
+    private void leftHandCaptureSubscribe() {
+        leftHandCapture.subscribeOn(Schedulers.io())
+                .observeOn(Schedulers.computation())
+                .subscribe(new Observer<Object>() {
+                    @Override
+                    public void onSubscribe(@NonNull Disposable d) {
+                        compositeDisposable.add(d);
+                        disableLHCaptureButton();
+                        disableLeftHandResetButton();
+                        fingerDeviceStatus = new FingerDeviceStatus(true, MessageText.RIGHT_HAND_DEVICE_STATUS);
+                    }
+
+                    @Override
+                    public void onNext(@NonNull Object o) {
+
+                    }
+
+                    @Override
+                    public void onError(@NonNull Throwable e) {
+                        MyLogger.writeLog("RIGHT HAND FINGER CAPTURE FAILURE");
+                        compositeDisposable.clear();
+                        errorTask(e);
+                    }
+
+                    @Override
+                    public void onComplete() {
+                        MyLogger.writeLog("RIGHT HAND FINGER CAPTURE SUCCESS");
+                        compositeDisposable.clear();
+                        enableLeftHandResetButton();
+                        fingerDeviceStatus = new FingerDeviceStatus(false, "");
+                    }
+                });
+    }
+
+
+    private void leftRightThumbCaptureSubscribe() {
+        leftRightThumbCapture.subscribeOn(Schedulers.io())
+                .observeOn(Schedulers.computation())
+                .subscribe(new Observer<Object>() {
+                    @Override
+                    public void onSubscribe(@NonNull Disposable d) {
+                        compositeDisposable.add(d);
+                        disableLRThumbCaptureButton();
+                        disableLeftRightThumbResetButton();
+                        fingerDeviceStatus = new FingerDeviceStatus(true, MessageText.RIGHT_HAND_DEVICE_STATUS);
+                    }
+
+                    @Override
+                    public void onNext(@NonNull Object o) {
+
+                    }
+
+                    @Override
+                    public void onError(@NonNull Throwable e) {
+                        MyLogger.writeLog("RIGHT HAND FINGER CAPTURE FAILURE");
+                        compositeDisposable.clear();
+                        errorTask(e);
+                    }
+
+                    @Override
+                    public void onComplete() {
+                        MyLogger.writeLog("RIGHT HAND FINGER CAPTURE SUCCESS");
+                        compositeDisposable.clear();
+                        enableLeftRightThumbResetButton();
+                        fingerDeviceStatus = new FingerDeviceStatus(false, "");
                     }
                 });
     }
@@ -263,6 +386,22 @@ public class HomePageSceneController implements Initializable {
 
     private void disableRightHandResetButton() {
         Platform.runLater(() -> rhReset.setDisable(true));
+    }
+
+    private void disableLeftHandResetButton() {
+        Platform.runLater(() -> lhReset.setDisable(true));
+    }
+
+    private void enableLeftHandResetButton() {
+        Platform.runLater(() -> lhReset.setDisable(false));
+    }
+
+    private void disableLeftRightThumbResetButton() {
+        Platform.runLater(() -> lrThumbReset.setDisable(true));
+    }
+
+    private void enableLeftRightThumbResetButton() {
+        Platform.runLater(() -> lrThumbReset.setDisable(false));
     }
 
     private void errorTask(Throwable e) {
@@ -282,6 +421,24 @@ public class HomePageSceneController implements Initializable {
         Platform.runLater(() -> rhCapture.setDisable(false));
     }
 
+    private void disableLHCaptureButton() {
+        Platform.runLater(() -> lhCapture.setDisable(true));
+    }
+
+    private void enableLHCaptureButton() {
+        Platform.runLater(() -> lhCapture.setDisable(false));
+    }
+
+    private void disableLRThumbCaptureButton() {
+        Platform.runLater(() -> lrThumbCapture.setDisable(true));
+    }
+
+    private void enableLRThumbCaptureButton() {
+        Platform.runLater(() -> lrThumbCapture.setDisable(false));
+    }
+
+
+
     private void captureStartForRightHand(@NonNull ObservableEmitter<Object> emitter) {
         try {
             MyLogger.writeLog("device: start");
@@ -296,8 +453,7 @@ public class HomePageSceneController implements Initializable {
                 @Override
                 public void onPreview(File image) {
                     updateCaptureStatus(lblRHCaptureStatus, INFO, "Please retry...");
-
-                    updateRHPreviewImage(image);
+                    updateReviewImage(rhPreviewImg, image);
                 }
 
                 @Override
@@ -305,6 +461,81 @@ public class HomePageSceneController implements Initializable {
                     MyLogger.writeLog("onComplete....");
                     updateRHFingerImages(images);
                     updateCaptureStatus(lblRHCaptureStatus, SUCCESS, "Fingerprint successfully captured...");
+                    runner.stopCapture();
+                }
+
+                @Override
+                public void onError(FingerPrintConnectException connectException) {
+                    emitter.onError(connectException);
+                }
+            });
+            runner.start();
+            MyLogger.writeLog("device: stop");
+        } catch (Exception e) {
+            emitter.onError(e);
+        }
+    }
+
+
+    private void captureStartForLeftHand(@NonNull ObservableEmitter<Object> emitter) {
+        try {
+            MyLogger.writeLog("device: start");
+            initDeviceStatusSuccess();
+            DermalogRunner runner = new FingerNFIQScanner();
+            runner.setOnLeftHandFingerStatus(new FingerprintStatus() {
+                @Override
+                public void onStart(String message) {
+                    updateCaptureStatus(lblLHCaptureStatus, INFO, message);
+                }
+
+                @Override
+                public void onPreview(File image) {
+                    updateCaptureStatus(lblLHCaptureStatus, INFO, "Please retry...");
+                    updateReviewImage(lhPreviewImg, image);
+                }
+
+                @Override
+                public void onCompleted(List<File> images) {
+                    MyLogger.writeLog("onComplete....");
+                    updateLHFingerImages(images);
+                    updateCaptureStatus(lblLHCaptureStatus, SUCCESS, "Fingerprint successfully captured...");
+                    runner.stopCapture();
+                }
+
+                @Override
+                public void onError(FingerPrintConnectException connectException) {
+                    emitter.onError(connectException);
+                }
+            });
+            runner.start();
+            MyLogger.writeLog("device: stop");
+        } catch (Exception e) {
+            emitter.onError(e);
+        }
+    }
+
+    private void captureStartForLefRightThumb(@NonNull ObservableEmitter<Object> emitter) {
+        try {
+            MyLogger.writeLog("device: start");
+            initDeviceStatusSuccess();
+            DermalogRunner runner = new FingerNFIQScanner();
+            runner.setOnLeftRightThumbFingerStatus(new FingerprintStatus() {
+                @Override
+                public void onStart(String message) {
+                    updateCaptureStatus(lblLRThumbCuptureStatus, INFO, message);
+                }
+
+                @Override
+                public void onPreview(File image) {
+                    updateCaptureStatus(lblLRThumbCuptureStatus, INFO, "Please retry...");
+                    updateReviewImage(lrThumbPreviewImg, image);
+                }
+
+                @Override
+                public void onCompleted(List<File> images) {
+                    MyLogger.writeLog("onComplete....");
+                    updateLRThumbFingerImages(images);
+                    updateCaptureStatus(lblLRThumbCuptureStatus, SUCCESS, "Fingerprint successfully captured...");
                     runner.stopCapture();
                 }
 
@@ -354,7 +585,23 @@ public class HomePageSceneController implements Initializable {
 
     }
 
-    private void updateRHPreviewImage(File imgFile) {
+    private void updateLHFingerImages(List<File> images) {
+        Platform.runLater(() -> {
+            lhLittleImg.setImage(new Image(controllerHelper.getFPImage(images, NistFingerPosition.LEFT_LITTLE.toString())));
+            lhRingImg.setImage(new Image(controllerHelper.getFPImage(images, NistFingerPosition.LEFT_RING.toString())));
+            lhMiddleImg.setImage(new Image(controllerHelper.getFPImage(images, NistFingerPosition.LEFT_MIDDLE.toString())));
+            lhIndexImg.setImage(new Image(controllerHelper.getFPImage(images, NistFingerPosition.LEFT_INDEX.toString())));
+        });
+    }
+
+    private void updateLRThumbFingerImages(List<File> images) {
+        Platform.runLater(() -> {
+            leftThumbImg.setImage(new Image(controllerHelper.getFPImage(images, NistFingerPosition.LEFT_THUMB.toString())));
+            righThumbImg.setImage(new Image(controllerHelper.getFPImage(images, NistFingerPosition.RIGHT_THUMB.toString())));
+        });
+    }
+
+    private void updateReviewImage(ImageView imageView, File imgFile) {
         Platform.runLater(() -> {
             String imgPath;
             if (imgFile == null) {
@@ -363,7 +610,7 @@ public class HomePageSceneController implements Initializable {
                 imgPath = imgFile.toURI().toString();
             }
             Image img = new Image(imgPath);
-            rhPreviewImg.setImage(img);
+            imageView.setImage(img);
         });
     }
 
