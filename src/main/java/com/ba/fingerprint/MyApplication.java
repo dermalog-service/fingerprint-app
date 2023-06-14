@@ -8,7 +8,14 @@ import com.ba.fingerprint.utils.lacalization.AppLanguage;
 import com.ba.fingerprint.utils.logger.MyLogger;
 import com.ba.fingerprint.utils.system.SystemInfo;
 import com.ba.fingerprint.viewmodel.HomeViewModel;
+import com.github.sarxos.webcam.Webcam;
+import com.github.sarxos.webcam.WebcamPanel;
+import com.github.sarxos.webcam.WebcamResolution;
+import javafx.embed.swing.SwingFXUtils;
 import javafx.geometry.Rectangle2D;
+import javafx.scene.Scene;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
@@ -28,11 +35,46 @@ public class MyApplication extends javafx.application.Application {
 
        // viewConfigure(stage);
 
-        PageLoader.loadHomePage(stage);
+      //  PageLoader.loadHomePage(stage);
 
         //   PageLoader.loadDemoPage(stage);
+        webCam(stage);
 
     }
+
+    private void webCam(Stage stage) {
+        Webcam webcam = Webcam.getDefault();
+        webcam.setViewSize(WebcamResolution.VGA.getSize());
+
+        WebcamPanel webcamPanel = new WebcamPanel(webcam);
+        webcamPanel.setFPSDisplayed(true);
+        webcamPanel.setDisplayDebugInfo(true);
+        webcamPanel.setImageSizeDisplayed(true);
+        webcamPanel.setMirrored(true);
+
+        ImageView imageView = new ImageView();
+        imageView.setFitWidth(WebcamResolution.VGA.getWidth());
+        imageView.setFitHeight(WebcamResolution.VGA.getHeight());
+
+        StackPane root = new StackPane();
+        root.getChildren().add(imageView);
+
+        primaryStage.setScene(new Scene(root));
+        primaryStage.show();
+
+        Thread webcamThread = new Thread(() -> {
+            webcamPanel.start();
+            while (!Thread.interrupted()) {
+                imageView.setImage(SwingFXUtils.toFXImage(webcam.getImage(), null));
+            }
+            webcamPanel.stop();
+        });
+
+        webcamThread.setDaemon(true);
+        webcamThread.start();
+    }
+
+
 
     private void viewConfigure(Stage stage) {
         stage.initStyle(StageStyle.TRANSPARENT);
