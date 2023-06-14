@@ -98,11 +98,11 @@ public class FingerNFIQScanner implements DermalogRunner {
     }
 
     public void stop() {
-        MyLogger.writeLog(FingerNFIQScanner.class,"Stop executed");
+        MyLogger.writeLog(FingerNFIQScanner.class, "Stop executed");
         this.stopFingerDevice = true;
         finished.countDown();
 
-        MyLogger.writeLog(FingerNFIQScanner.class,"release thread------->");
+        MyLogger.writeLog(FingerNFIQScanner.class, "release thread------->");
     }
 
     private void calculateNFIQ2(int index, NistFingerPosition nistFingerPosition, BitmapInfoHeaderData bitmapInfoHeaderData) {
@@ -131,10 +131,17 @@ public class FingerNFIQScanner implements DermalogRunner {
         try {
             rawImage = imageDecoder.Decode(bitmapInfoHeaderData.getRawData());
             return com.dermalog.afis.nistqualitycheck.Functions.CheckNfiq2(rawImage);
-
         } catch (Exception e) {
-            e.printStackTrace();
+            MyLogger.writeLog(this.getClass(), "getNFILabel :: " + e);
             return -1;
+        } finally {
+            if (rawImage != null) {
+                try {
+                    rawImage.close();
+                } catch (DICException e) {
+                    MyLogger.writeLog(this.getClass(), "getNFILabel finally :: " + e);
+                }
+            }
         }
     }
 
@@ -153,8 +160,8 @@ public class FingerNFIQScanner implements DermalogRunner {
                 case FINGER_IMAGE:
                     break;
                 case FINGER_DETECT:
-                    MyLogger.writeLog(FingerNFIQScanner.class,"Finger detector status :: "+stopFingerDevice);
-                    if(stopFingerDevice){
+                    MyLogger.writeLog(FingerNFIQScanner.class, "Finger detector status :: " + stopFingerDevice);
+                    if (stopFingerDevice) {
                         return;
                     }
                     ImageArgument image = DeviceHelper.findArgumentByClass(deviceCallbackEventArgument, ImageArgument.class);
@@ -168,18 +175,18 @@ public class FingerNFIQScanner implements DermalogRunner {
 //                        }
 
                         if (isLeftRightThumb(segments.getFingerprintSegments())) {
-                            MyLogger.writeLog(FingerNFIQScanner.class,"HOLD LEFT RIGHT THUMB");
+                            MyLogger.writeLog(FingerNFIQScanner.class, "HOLD LEFT RIGHT THUMB");
                             saveLeftRightThumb(segments, image);
                             return;
                         }
 
                         if (isRightHandFingers(segments.getFingerprintSegments())) {
-                            MyLogger.writeLog(FingerNFIQScanner.class,"HOLD RIGHT HAND");
+                            MyLogger.writeLog(FingerNFIQScanner.class, "HOLD RIGHT HAND");
                             saveRightHandFinger(segments, image);
                             return;
                         }
                         if (isLeftHandFingers(segments.getFingerprintSegments())) {
-                            MyLogger.writeLog(FingerNFIQScanner.class,"HOLD LEFT HAND");
+                            MyLogger.writeLog(FingerNFIQScanner.class, "HOLD LEFT HAND");
                             saveLeftHandFinger(segments, image);
                             return;
                         }
@@ -239,7 +246,7 @@ public class FingerNFIQScanner implements DermalogRunner {
         leftRightThumbStatus.onPreview(saveImage(FileConstant.LEFT_RIGHT_THUMB_PREVIEW_PATH, FileConstant.LEFT_RIGHT_THUMB_FULL_IMAGE_NAME, image));
         //preview
         if (isValidMinutiaLabel(segments.getFingerprintSegments())) {
-            MyLogger.writeLog(FingerNFIQScanner.class,"LeftRightThumb :: ======================= VALIDATE END ===================");
+            MyLogger.writeLog(FingerNFIQScanner.class, "LeftRightThumb :: ======================= VALIDATE END ===================");
             List<File> files = new ArrayList<>();
             files.add(saveImage(FileConstant.LEFT_RIGHT_THUMB_FINAL_PATH, FileConstant.LEFT_RIGHT_THUMB_FULL_IMAGE_NAME, image)); //full-image
             for (FingerprintSegment fs : segments.getFingerprintSegments()) {
@@ -255,7 +262,7 @@ public class FingerNFIQScanner implements DermalogRunner {
         }
         leftHandFingerStatus.onPreview(saveImage(FileConstant.LEFT_HAND_PREVIEW_PATH, FileConstant.LEFT_HAND_FULL_IMAGE_NAME, image));  //preview
         if (isValidMinutiaLabel(segments.getFingerprintSegments())) {
-            MyLogger.writeLog(FingerNFIQScanner.class,"LeftHand :: =================================== VALIDATE END  =======================");
+            MyLogger.writeLog(FingerNFIQScanner.class, "LeftHand :: =================================== VALIDATE END  =======================");
             List<File> files = new ArrayList<>();
             files.add(saveImage(FileConstant.LEFT_HAND_FINAL_PATH, FileConstant.LEFT_HAND_FULL_IMAGE_NAME, image)); //full-image
             for (FingerprintSegment fs : segments.getFingerprintSegments()) {
@@ -271,7 +278,7 @@ public class FingerNFIQScanner implements DermalogRunner {
         }
         rightHandFingerStatus.onPreview(saveImage(FileConstant.RIGHT_HAND_PREVIEW_PATH, FileConstant.RIGHT_HAND_FULL_IMAGE_NAME, image)); //preview
         if (isValidMinutiaLabel(segments.getFingerprintSegments())) {
-            MyLogger.writeLog(FingerNFIQScanner.class,"RightHand :: ======================================= VALIDATE END =======================================");
+            MyLogger.writeLog(FingerNFIQScanner.class, "RightHand :: ======================================= VALIDATE END =======================================");
             List<File> files = new ArrayList<>();
             files.add(saveImage(FileConstant.RIGHT_HAND_FINAL_PATH, FileConstant.RIGHT_HAND_FULL_IMAGE_NAME, image)); //full-image
             for (FingerprintSegment fs : segments.getFingerprintSegments()) {
@@ -291,10 +298,10 @@ public class FingerNFIQScanner implements DermalogRunner {
         boolean aBool = list.stream().anyMatch(fingerprintSegment -> {
             boolean m = (Objects.equals(fingerprintSegment.getNistFingerPosition(), NistFingerPosition.LEFT_THUMB) ||
                     Objects.equals(fingerprintSegment.getNistFingerPosition(), NistFingerPosition.RIGHT_THUMB));
-            MyLogger.writeLog(FingerNFIQScanner.class,fingerprintSegment.getNistFingerPosition() + " :" + m);
+            MyLogger.writeLog(FingerNFIQScanner.class, fingerprintSegment.getNistFingerPosition() + " :" + m);
             return m;
         });
-        MyLogger.writeLog(FingerNFIQScanner.class,"isLeftRightThumb :: " + aBool);
+        MyLogger.writeLog(FingerNFIQScanner.class, "isLeftRightThumb :: " + aBool);
         return aBool;
     }
 
@@ -325,12 +332,12 @@ public class FingerNFIQScanner implements DermalogRunner {
 
     private boolean isAllow(FingerprintSegment fs, boolean isRight) {
         if (isRight) {
-            MyLogger.writeLog(FingerNFIQScanner.class,"Right Hand");
+            MyLogger.writeLog(FingerNFIQScanner.class, "Right Hand");
             if (rightHandValidation(fs)) return true;
 
 
         } else {
-            MyLogger.writeLog(FingerNFIQScanner.class,"Left Hand");
+            MyLogger.writeLog(FingerNFIQScanner.class, "Left Hand");
             if (leftHandValidation(fs)) return true;
         }
         return false;
@@ -339,7 +346,7 @@ public class FingerNFIQScanner implements DermalogRunner {
     private boolean rightHandValidation(FingerprintSegment fs) {
         if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.RIGHT_THUMB.toString())) {
             int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
-            MyLogger.writeLog(FingerNFIQScanner.class,"RightT :: " + nfiLabel + " || " + NFIQFingerAllow.RIGHT_THUMB.getValue());
+            MyLogger.writeLog(FingerNFIQScanner.class, "RightT :: " + nfiLabel + " || " + NFIQFingerAllow.RIGHT_THUMB.getValue());
             if (nfiLabel >= NFIQFingerAllow.RIGHT_THUMB.getValue()) {
                 return true;
             }
@@ -347,7 +354,7 @@ public class FingerNFIQScanner implements DermalogRunner {
 
         if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.RIGHT_INDEX.toString())) {
             int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
-            MyLogger.writeLog(FingerNFIQScanner.class,"RightI :: " + nfiLabel + " || " + NFIQFingerAllow.RIGHT_INDEX.getValue());
+            MyLogger.writeLog(FingerNFIQScanner.class, "RightI :: " + nfiLabel + " || " + NFIQFingerAllow.RIGHT_INDEX.getValue());
             if (nfiLabel >= NFIQFingerAllow.RIGHT_INDEX.getValue()) {
                 return true;
             }
@@ -355,7 +362,7 @@ public class FingerNFIQScanner implements DermalogRunner {
 
         if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.RIGHT_MIDDLE.toString())) {
             int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
-            MyLogger.writeLog(FingerNFIQScanner.class,"RightM :: " + nfiLabel + " || " + NFIQFingerAllow.RIGHT_MIDDLE.getValue());
+            MyLogger.writeLog(FingerNFIQScanner.class, "RightM :: " + nfiLabel + " || " + NFIQFingerAllow.RIGHT_MIDDLE.getValue());
             if (nfiLabel >= NFIQFingerAllow.RIGHT_MIDDLE.getValue()) {
                 return true;
             }
@@ -363,7 +370,7 @@ public class FingerNFIQScanner implements DermalogRunner {
 
         if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.RIGHT_RING.toString())) {
             int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
-            MyLogger.writeLog(FingerNFIQScanner.class,"RightR :: " + nfiLabel + " || " + NFIQFingerAllow.RIGHT_RING.getValue());
+            MyLogger.writeLog(FingerNFIQScanner.class, "RightR :: " + nfiLabel + " || " + NFIQFingerAllow.RIGHT_RING.getValue());
             if (nfiLabel >= NFIQFingerAllow.RIGHT_RING.getValue()) {
                 return true;
             }
@@ -371,7 +378,7 @@ public class FingerNFIQScanner implements DermalogRunner {
 
         if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.RIGHT_LITTLE.toString())) {
             int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
-            MyLogger.writeLog(FingerNFIQScanner.class,"RightL :: " + nfiLabel + " || " + NFIQFingerAllow.RIGHT_LITTLE.getValue());
+            MyLogger.writeLog(FingerNFIQScanner.class, "RightL :: " + nfiLabel + " || " + NFIQFingerAllow.RIGHT_LITTLE.getValue());
             if (nfiLabel >= NFIQFingerAllow.RIGHT_LITTLE.getValue()) {
                 return true;
             }
@@ -382,7 +389,7 @@ public class FingerNFIQScanner implements DermalogRunner {
     private boolean leftHandValidation(FingerprintSegment fs) {
         if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.LEFT_THUMB.toString())) {
             int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
-            MyLogger.writeLog(FingerNFIQScanner.class,"LeftT :: " + nfiLabel + " || " + NFIQFingerAllow.LEFT_THUMB.getValue());
+            MyLogger.writeLog(FingerNFIQScanner.class, "LeftT :: " + nfiLabel + " || " + NFIQFingerAllow.LEFT_THUMB.getValue());
             if (nfiLabel >= NFIQFingerAllow.LEFT_THUMB.getValue()) {
                 return true;
             }
@@ -390,7 +397,7 @@ public class FingerNFIQScanner implements DermalogRunner {
 
         if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.LEFT_INDEX.toString())) {
             int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
-            MyLogger.writeLog(FingerNFIQScanner.class,"LeftI :: " + nfiLabel + " || " + NFIQFingerAllow.LEFT_INDEX.getValue());
+            MyLogger.writeLog(FingerNFIQScanner.class, "LeftI :: " + nfiLabel + " || " + NFIQFingerAllow.LEFT_INDEX.getValue());
             if (nfiLabel >= NFIQFingerAllow.LEFT_INDEX.getValue()) {
                 return true;
             }
@@ -398,7 +405,7 @@ public class FingerNFIQScanner implements DermalogRunner {
 
         if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.LEFT_MIDDLE.toString())) {
             int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
-            MyLogger.writeLog(FingerNFIQScanner.class,"LeftM :: " + nfiLabel + " || " + NFIQFingerAllow.LEFT_MIDDLE.getValue());
+            MyLogger.writeLog(FingerNFIQScanner.class, "LeftM :: " + nfiLabel + " || " + NFIQFingerAllow.LEFT_MIDDLE.getValue());
             if (nfiLabel >= NFIQFingerAllow.LEFT_MIDDLE.getValue()) {
                 return true;
             }
@@ -407,16 +414,16 @@ public class FingerNFIQScanner implements DermalogRunner {
 
         if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.LEFT_RING.toString())) {
             int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
-            MyLogger.writeLog(FingerNFIQScanner.class,"LeftR :: " + nfiLabel + " || " + NFIQFingerAllow.LEFT_RING.getValue());
+            MyLogger.writeLog(FingerNFIQScanner.class, "LeftR :: " + nfiLabel + " || " + NFIQFingerAllow.LEFT_RING.getValue());
             if (nfiLabel >= NFIQFingerAllow.LEFT_RING.getValue()) {
                 return true;
             }
         }
 
         if (fs.getNistFingerPosition().toString().equals(NFIQFingerAllow.LEFT_LITTLE.toString())) {
-            MyLogger.writeLog(FingerNFIQScanner.class,"LeftL");
+            MyLogger.writeLog(FingerNFIQScanner.class, "LeftL");
             int nfiLabel = getNFILabel(fs.getBitmapInfoHeaderData());
-            MyLogger.writeLog(FingerNFIQScanner.class,"LeftL :: " + nfiLabel + " || " + NFIQFingerAllow.LEFT_LITTLE.getValue());
+            MyLogger.writeLog(FingerNFIQScanner.class, "LeftL :: " + nfiLabel + " || " + NFIQFingerAllow.LEFT_LITTLE.getValue());
             if (nfiLabel >= NFIQFingerAllow.LEFT_LITTLE.getValue()) {
                 return true;
             }
