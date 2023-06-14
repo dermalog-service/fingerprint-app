@@ -135,14 +135,15 @@ public class DashBoardController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         fingerDeviceStatus = new FingerDeviceStatus(false, "");
         controllerHelper = new ControllerHelper();
+        controllerHelper.initVersionText(lblVersionText);
         checkFingerprintStatus();
-
         initBtnEvent();
         MyApplication.getPrimaryStage().setOnCloseRequest(we -> {
             MyLogger.writeLog(DashBoardController.class,"Stage is closing");
             checkFingerprintStatus();
         });
         initObserver();
+
     }
 
     private void initObserver() {
