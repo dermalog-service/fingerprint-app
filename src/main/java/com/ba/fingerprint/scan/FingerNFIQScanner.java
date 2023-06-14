@@ -126,7 +126,7 @@ public class FingerNFIQScanner implements DermalogRunner {
 
     }
 
-    int getNFILabel(BitmapInfoHeaderData bitmapInfoHeaderData) {
+   private int getNFILabel(BitmapInfoHeaderData bitmapInfoHeaderData) {
         RawImage rawImage = null;
         try {
             rawImage = imageDecoder.Decode(bitmapInfoHeaderData.getRawData());
