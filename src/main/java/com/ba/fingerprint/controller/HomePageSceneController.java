@@ -27,10 +27,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -212,11 +209,22 @@ public class HomePageSceneController implements Initializable {
         // alert.setTitle("Confirmation Dialog");
         alert.setHeaderText(null);
         alert.setContentText(MessageText.RESET_BUTTON_CLICK_CONFIRMATION_MSG);
+        ButtonType yes = new ButtonType("Yes",ButtonBar.ButtonData.YES);
+        ButtonType no = new ButtonType("No", ButtonBar.ButtonData.CANCEL_CLOSE);
+        alert.getButtonTypes().setAll( yes, no);
+
+        //Deactivate Defaultbehavior for yes-Button:
+        Button yesButton = (Button) alert.getDialogPane().lookupButton( yes );
+        yesButton.setDefaultButton( false );
+
+        //Activate Defaultbehavior for no-Button:
+        Button noButton = (Button) alert.getDialogPane().lookupButton( no );
+        noButton.setDefaultButton( true );
+
 
         Optional<ButtonType> result = alert.showAndWait();
         if (result.isPresent()) {
-            if (result.get() == ButtonType.OK) {
-                // ... user chose OK
+            if (result.get() == yes) {
                 handleResetTask(id);
             }
         }
