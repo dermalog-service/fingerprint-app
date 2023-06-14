@@ -200,6 +200,9 @@
                                  </children>
                               </VBox>
                            </children>
+                           <VBox.margin>
+                              <Insets bottom="8.0" />
+                           </VBox.margin>
                         </FlowPane>
                      </children>
                   </VBox>
@@ -360,6 +363,9 @@
                                  </children>
                               </VBox>
                            </children>
+                           <VBox.margin>
+                              <Insets bottom="8.0" />
+                           </VBox.margin>
                         </FlowPane>
                      </children>
                   </VBox>
@@ -470,6 +476,9 @@
                                  </children>
                               </VBox>
                            </children>
+                           <VBox.margin>
+                              <Insets bottom="8.0" />
+                           </VBox.margin>
                         </FlowPane>
                      </children>
                   </VBox>
