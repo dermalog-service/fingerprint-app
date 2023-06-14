@@ -29,6 +29,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -186,6 +187,10 @@ public class HomePageSceneController implements Initializable {
     private void resetBtn(ActionEvent actionEvent) {
         final Node source = (Node) actionEvent.getSource();
         final String ID = source.getId();
+        dialogForConfirmation(ID);
+    }
+
+    private void handleResetTask(String ID) {
         if (ID.equals(rhReset.getId())) {
             rhResetTask();
             return;
@@ -199,6 +204,21 @@ public class HomePageSceneController implements Initializable {
         if (ID.equals(lrThumbReset.getId())) {
             lrThumbResetTask();
             return;
+        }
+    }
+
+    private void dialogForConfirmation(String id) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        // alert.setTitle("Confirmation Dialog");
+        alert.setHeaderText(null);
+        alert.setContentText(MessageText.RESET_BUTTON_CLICK_CONFIRMATION_MSG);
+
+        Optional<ButtonType> result = alert.showAndWait();
+        if (result.isPresent()) {
+            if (result.get() == ButtonType.OK) {
+                // ... user chose OK
+                handleResetTask(id);
+            }
         }
 
     }
@@ -297,7 +317,7 @@ public class HomePageSceneController implements Initializable {
                         compositeDisposable.add(d);
                         disableRHCaptureButton();
                         disableRightHandResetButton();
-                        fingerDeviceStatus = new FingerDeviceStatus(true, MessageText.RIGHT_HAND_DEVICE_STATUS);
+                        fingerDeviceStatus = new FingerDeviceStatus(true, MessageText.RIGHT_HAND_DEVICE_STATUS_CASE);
                     }
 
                     @Override
@@ -332,7 +352,7 @@ public class HomePageSceneController implements Initializable {
                         compositeDisposable.add(d);
                         disableLHCaptureButton();
                         disableLeftHandResetButton();
-                        fingerDeviceStatus = new FingerDeviceStatus(true, MessageText.RIGHT_HAND_DEVICE_STATUS);
+                        fingerDeviceStatus = new FingerDeviceStatus(true, MessageText.LEFT_HAND_DEVICE_STATUS_CASE);
                     }
 
                     @Override
@@ -367,7 +387,7 @@ public class HomePageSceneController implements Initializable {
                         compositeDisposable.add(d);
                         disableLRThumbCaptureButton();
                         disableLeftRightThumbResetButton();
-                        fingerDeviceStatus = new FingerDeviceStatus(true, MessageText.RIGHT_HAND_DEVICE_STATUS);
+                        fingerDeviceStatus = new FingerDeviceStatus(true, MessageText.LEFT_RIGHT_THUMB_DEVICE_STATUS_CASE);
                     }
 
                     @Override
@@ -392,29 +412,6 @@ public class HomePageSceneController implements Initializable {
                 });
     }
 
-    private void enableRightHandResetButton() {
-        Platform.runLater(() -> rhReset.setDisable(false));
-    }
-
-    private void disableRightHandResetButton() {
-        Platform.runLater(() -> rhReset.setDisable(true));
-    }
-
-    private void disableLeftHandResetButton() {
-        Platform.runLater(() -> lhReset.setDisable(true));
-    }
-
-    private void enableLeftHandResetButton() {
-        Platform.runLater(() -> lhReset.setDisable(false));
-    }
-
-    private void disableLeftRightThumbResetButton() {
-        Platform.runLater(() -> lrThumbReset.setDisable(true));
-    }
-
-    private void enableLeftRightThumbResetButton() {
-        Platform.runLater(() -> lrThumbReset.setDisable(false));
-    }
 
     private void errorTask(Throwable e) {
         if (e instanceof FingerPrintConnectException) {
@@ -423,30 +420,6 @@ public class HomePageSceneController implements Initializable {
             return;
         }
         MyLogger.writeLog(e.toString());
-    }
-
-    private void disableRHCaptureButton() {
-        Platform.runLater(() -> rhCapture.setDisable(true));
-    }
-
-    private void enableRHCaptureButton() {
-        Platform.runLater(() -> rhCapture.setDisable(false));
-    }
-
-    private void disableLHCaptureButton() {
-        Platform.runLater(() -> lhCapture.setDisable(true));
-    }
-
-    private void enableLHCaptureButton() {
-        Platform.runLater(() -> lhCapture.setDisable(false));
-    }
-
-    private void disableLRThumbCaptureButton() {
-        Platform.runLater(() -> lrThumbCapture.setDisable(true));
-    }
-
-    private void enableLRThumbCaptureButton() {
-        Platform.runLater(() -> lrThumbCapture.setDisable(false));
     }
 
 
@@ -638,4 +611,56 @@ public class HomePageSceneController implements Initializable {
             controllerHelper.initDeviceStatus(lblDeviceStatus, "Device connected..", SUCCESS.getColor());
         });
     }
+
+    //---
+    private void disableRHCaptureButton() {
+        Platform.runLater(() -> rhCapture.setDisable(true));
+    }
+
+    private void enableRHCaptureButton() {
+        Platform.runLater(() -> rhCapture.setDisable(false));
+    }
+
+    private void disableLHCaptureButton() {
+        Platform.runLater(() -> lhCapture.setDisable(true));
+    }
+
+    private void enableLHCaptureButton() {
+        Platform.runLater(() -> lhCapture.setDisable(false));
+    }
+
+    private void disableLRThumbCaptureButton() {
+        Platform.runLater(() -> lrThumbCapture.setDisable(true));
+    }
+
+    private void enableLRThumbCaptureButton() {
+        Platform.runLater(() -> lrThumbCapture.setDisable(false));
+    }
+
+    private void enableRightHandResetButton() {
+        Platform.runLater(() -> rhReset.setDisable(false));
+    }
+
+    private void disableRightHandResetButton() {
+        Platform.runLater(() -> rhReset.setDisable(true));
+    }
+
+    private void disableLeftHandResetButton() {
+        Platform.runLater(() -> lhReset.setDisable(true));
+    }
+
+    private void enableLeftHandResetButton() {
+        Platform.runLater(() -> lhReset.setDisable(false));
+    }
+
+    private void disableLeftRightThumbResetButton() {
+        Platform.runLater(() -> lrThumbReset.setDisable(true));
+    }
+
+    private void enableLeftRightThumbResetButton() {
+        Platform.runLater(() -> lrThumbReset.setDisable(false));
+    }
+
+
+
 }
