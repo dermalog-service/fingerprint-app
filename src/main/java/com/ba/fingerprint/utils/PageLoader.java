@@ -15,7 +15,7 @@ public class PageLoader {
 
 
     public static void loadHomePage(Stage stage) throws IOException {
-        FXMLLoader homeLoader = new FXMLLoader(PageLoader.class.getResource("/com/ba/fingerprint/layout/layout-home.fxml"));
+        FXMLLoader homeLoader = new FXMLLoader(PageLoader.class.getResource("/com/ba/fingerprint/layout/layout-dashboard.fxml"));
       //  homeLoader.setController(new HomePageSceneController());
         Parent root = homeLoader.load();
         Scene scene = new Scene(root);

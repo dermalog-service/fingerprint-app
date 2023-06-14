@@ -42,7 +42,7 @@ import java.util.ResourceBundle;
 
 import static com.ba.fingerprint.base.InfoStatus.*;
 
-public class HomePageSceneController implements Initializable {
+public class DashBoardController implements Initializable {
 
     private final CompositeDisposable compositeDisposable = new CompositeDisposable();
     private ControllerHelper controllerHelper;
