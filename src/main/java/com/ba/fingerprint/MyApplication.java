@@ -59,11 +59,11 @@ public class MyApplication extends javafx.application.Application {
         //  testApi();
 
 
-        MyLogger.writeLog("Application is running....");
+        MyLogger.writeLog(MyApplication.class,"Application is running....");
         SystemInfo.printSystemInfo();
         AppLanguage.setLocale(Locale.US);
         launch(args);
-        MyLogger.writeLog("Application is stopped....");
+        MyLogger.writeLog(MyApplication.class,"Application is stopped....");
 
     }
 
@@ -72,17 +72,17 @@ public class MyApplication extends javafx.application.Application {
         homeViewModel.fetchUserData(1, new FetchDataStatus<User>() {
             @Override
             public void loading(User data) {
-                MyLogger.writeLog("loading==> " + data);
+                MyLogger.writeLog(MyApplication.class,"loading==> " + data);
             }
 
             @Override
             public void success(User data) {
-                MyLogger.writeLog("success==> " + data);
+                MyLogger.writeLog(MyApplication.class,"success==> " + data);
             }
 
             @Override
             public void error(String msg, User data) {
-                MyLogger.writeLog("error==> " + msg);
+                MyLogger.writeLog(MyApplication.class,"error==> " + msg);
 
             }
         });

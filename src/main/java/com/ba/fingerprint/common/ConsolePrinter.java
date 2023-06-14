@@ -5,7 +5,7 @@ import com.ba.fingerprint.utils.logger.MyLogger;
 public class ConsolePrinter {
 
     public static final void print(String message){
-        MyLogger.writeLog(message);
+        MyLogger.writeLog(ConsolePrinter.class,message);
     }
 
 
@@ -14,9 +14,9 @@ public class ConsolePrinter {
     }
 
     public static void error(String s, Throwable e, int exit) {
-        MyLogger.writeLog(s);
+        MyLogger.writeLog(ConsolePrinter.class,s);
         if (null != e){
-            MyLogger.writeLog("Reason:");
+            MyLogger.writeLog(ConsolePrinter.class,"Reason:");
             e.printStackTrace();
         }
         if (exit != 0){

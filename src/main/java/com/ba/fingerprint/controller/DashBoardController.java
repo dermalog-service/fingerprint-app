@@ -139,7 +139,7 @@ public class DashBoardController implements Initializable {
 
         initBtnEvent();
         MyApplication.getPrimaryStage().setOnCloseRequest(we -> {
-            MyLogger.writeLog("Stage is closing");
+            MyLogger.writeLog(DashBoardController.class,"Stage is closing");
             checkFingerprintStatus();
         });
         initObserver();
@@ -239,7 +239,7 @@ public class DashBoardController implements Initializable {
         updateCaptureStatus(lblRHCaptureStatus, NONE, null);
         updateReviewImage(rhPreviewImg, null);
         updateRHFingerImages(new ArrayList<>());
-        MyLogger.writeLog("RIGHT HAND RESET TASK SUCCESS");
+        MyLogger.writeLog(DashBoardController.class,"RIGHT HAND RESET TASK SUCCESS");
     }
 
     private void lhResetTask() {
@@ -250,7 +250,7 @@ public class DashBoardController implements Initializable {
         updateCaptureStatus(lblLHCaptureStatus, NONE, null);
         updateReviewImage(lhPreviewImg, null);
         updateLHFingerImages(new ArrayList<>());
-        MyLogger.writeLog("LEFT HAND RESET TASK SUCCESS");
+        MyLogger.writeLog(DashBoardController.class,"LEFT HAND RESET TASK SUCCESS");
     }
 
     private void lrThumbResetTask() {
@@ -261,7 +261,7 @@ public class DashBoardController implements Initializable {
         updateCaptureStatus(lblLRThumbCuptureStatus, NONE, null);
         updateReviewImage(lrThumbPreviewImg, null);
         updateLRThumbFingerImages(new ArrayList<>());
-        MyLogger.writeLog("LEFT RIGHT THUMB RESET TASK SUCCESS");
+        MyLogger.writeLog(DashBoardController.class,"LEFT RIGHT THUMB RESET TASK SUCCESS");
     }
 
 
@@ -271,7 +271,7 @@ public class DashBoardController implements Initializable {
             initDeviceStatusSuccess();
         } catch (Exception e) {
             if (e instanceof FingerPrintConnectException) {
-                MyLogger.writeLog("Device status ::   " + e.getMessage());
+                MyLogger.writeLog(DashBoardController.class,"Device status ::   " + e.getMessage());
                 initDeviceStatusError(e.getMessage());
             }
         }
@@ -283,25 +283,25 @@ public class DashBoardController implements Initializable {
         final String ID = source.getId();
 
         if (fingerDeviceStatus.getIsBusy()) {
-            MyLogger.writeLog(fingerDeviceStatus.getCause());
+            MyLogger.writeLog(DashBoardController.class,fingerDeviceStatus.getCause());
             dialogShow(fingerDeviceStatus.getCause());
             return;
         }
 
         if (ID.equals(rhCapture.getId())) {
-            MyLogger.writeLog("CLICK ON RIGHT HAND CAPTURE BUTTON");
+            MyLogger.writeLog(DashBoardController.class,"CLICK ON RIGHT HAND CAPTURE BUTTON");
             rightHandCaptureSubscribe();
             return;
         }
 
         if (ID.equals(lhCapture.getId())) {
-            MyLogger.writeLog("CLICK ON LEFT HAND CAPTURE BUTTON");
+            MyLogger.writeLog(DashBoardController.class,"CLICK ON LEFT HAND CAPTURE BUTTON");
             leftHandCaptureSubscribe();
             return;
         }
 
         if (ID.equals(lrThumbCapture.getId())) {
-            MyLogger.writeLog("CLICK ON LEFT RIGHT THUMB CAPTURE BUTTON");
+            MyLogger.writeLog(DashBoardController.class,"CLICK ON LEFT RIGHT THUMB CAPTURE BUTTON");
             leftRightThumbCaptureSubscribe();
             return;
         }
@@ -335,14 +335,14 @@ public class DashBoardController implements Initializable {
 
                     @Override
                     public void onError(@NonNull Throwable e) {
-                        MyLogger.writeLog("RIGHT HAND FINGER CAPTURE FAILURE");
+                        MyLogger.writeLog(DashBoardController.class,"RIGHT HAND FINGER CAPTURE FAILURE");
                         compositeDisposable.clear();
                         errorTask(e);
                     }
 
                     @Override
                     public void onComplete() {
-                        MyLogger.writeLog("RIGHT HAND FINGER CAPTURE SUCCESS");
+                        MyLogger.writeLog(DashBoardController.class,"RIGHT HAND FINGER CAPTURE SUCCESS");
                         compositeDisposable.clear();
                         enableRightHandResetButton();
                         fingerDeviceStatus = new FingerDeviceStatus(false, "");
@@ -370,14 +370,14 @@ public class DashBoardController implements Initializable {
 
                     @Override
                     public void onError(@NonNull Throwable e) {
-                        MyLogger.writeLog("RIGHT HAND FINGER CAPTURE FAILURE");
+                        MyLogger.writeLog(DashBoardController.class,"RIGHT HAND FINGER CAPTURE FAILURE");
                         compositeDisposable.clear();
                         errorTask(e);
                     }
 
                     @Override
                     public void onComplete() {
-                        MyLogger.writeLog("RIGHT HAND FINGER CAPTURE SUCCESS");
+                        MyLogger.writeLog(DashBoardController.class,"RIGHT HAND FINGER CAPTURE SUCCESS");
                         compositeDisposable.clear();
                         enableLeftHandResetButton();
                         fingerDeviceStatus = new FingerDeviceStatus(false, "");
@@ -405,14 +405,14 @@ public class DashBoardController implements Initializable {
 
                     @Override
                     public void onError(@NonNull Throwable e) {
-                        MyLogger.writeLog("RIGHT HAND FINGER CAPTURE FAILURE");
+                        MyLogger.writeLog(DashBoardController.class,"RIGHT HAND FINGER CAPTURE FAILURE");
                         compositeDisposable.clear();
                         errorTask(e);
                     }
 
                     @Override
                     public void onComplete() {
-                        MyLogger.writeLog("RIGHT HAND FINGER CAPTURE SUCCESS");
+                        MyLogger.writeLog(DashBoardController.class,"RIGHT HAND FINGER CAPTURE SUCCESS");
                         compositeDisposable.clear();
                         enableLeftRightThumbResetButton();
                         fingerDeviceStatus = new FingerDeviceStatus(false, "");
@@ -423,18 +423,18 @@ public class DashBoardController implements Initializable {
 
     private void errorTask(Throwable e) {
         if (e instanceof FingerPrintConnectException) {
-            MyLogger.writeLog("Device status ::   " + e.getMessage());
+            MyLogger.writeLog(DashBoardController.class,"Device status ::   " + e.getMessage());
             initDeviceStatusError(e.getMessage());
             return;
         }
-        MyLogger.writeLog(e.toString());
+        MyLogger.writeLog(DashBoardController.class,e.toString());
     }
 
 
 
     private void captureStartForRightHand(@NonNull ObservableEmitter<Object> emitter) {
         try {
-            MyLogger.writeLog("device: start");
+            MyLogger.writeLog(DashBoardController.class,"device: start");
             initDeviceStatusSuccess();
             DermalogRunner runner = new FingerNFIQScanner();
             runner.setOnRightHandFingerStatus(new FingerprintStatus() {
@@ -451,7 +451,7 @@ public class DashBoardController implements Initializable {
 
                 @Override
                 public void onCompleted(List<File> images) {
-                    MyLogger.writeLog("onComplete....");
+                    MyLogger.writeLog(DashBoardController.class,"onComplete....");
                     updateRHFingerImages(images);
                     updateCaptureStatus(lblRHCaptureStatus, SUCCESS, "Fingerprint successfully captured...");
                     runner.stopCapture();
@@ -463,7 +463,7 @@ public class DashBoardController implements Initializable {
                 }
             });
             runner.start();
-            MyLogger.writeLog("device: stop");
+            MyLogger.writeLog(DashBoardController.class,"device: stop");
         } catch (Exception e) {
             emitter.onError(e);
         }
@@ -472,7 +472,7 @@ public class DashBoardController implements Initializable {
 
     private void captureStartForLeftHand(@NonNull ObservableEmitter<Object> emitter) {
         try {
-            MyLogger.writeLog("device: start");
+            MyLogger.writeLog(DashBoardController.class,"device: start");
             initDeviceStatusSuccess();
             DermalogRunner runner = new FingerNFIQScanner();
             runner.setOnLeftHandFingerStatus(new FingerprintStatus() {
@@ -489,7 +489,7 @@ public class DashBoardController implements Initializable {
 
                 @Override
                 public void onCompleted(List<File> images) {
-                    MyLogger.writeLog("onComplete....");
+                    MyLogger.writeLog(DashBoardController.class,"onComplete....");
                     updateLHFingerImages(images);
                     updateCaptureStatus(lblLHCaptureStatus, SUCCESS, "Fingerprint successfully captured...");
                     runner.stopCapture();
@@ -501,7 +501,7 @@ public class DashBoardController implements Initializable {
                 }
             });
             runner.start();
-            MyLogger.writeLog("device: stop");
+            MyLogger.writeLog(DashBoardController.class,"device: stop");
         } catch (Exception e) {
             emitter.onError(e);
         }
@@ -509,7 +509,7 @@ public class DashBoardController implements Initializable {
 
     private void captureStartForLefRightThumb(@NonNull ObservableEmitter<Object> emitter) {
         try {
-            MyLogger.writeLog("device: start");
+            MyLogger.writeLog(DashBoardController.class,"device: start");
             initDeviceStatusSuccess();
             DermalogRunner runner = new FingerNFIQScanner();
             runner.setOnLeftRightThumbFingerStatus(new FingerprintStatus() {
@@ -526,7 +526,7 @@ public class DashBoardController implements Initializable {
 
                 @Override
                 public void onCompleted(List<File> images) {
-                    MyLogger.writeLog("onComplete....");
+                    MyLogger.writeLog(DashBoardController.class,"onComplete....");
                     updateLRThumbFingerImages(images);
                     updateCaptureStatus(lblLRThumbCuptureStatus, SUCCESS, "Fingerprint successfully captured...");
                     runner.stopCapture();
@@ -538,7 +538,7 @@ public class DashBoardController implements Initializable {
                 }
             });
             runner.start();
-            MyLogger.writeLog("device: stop");
+            MyLogger.writeLog(DashBoardController.class,"device: stop");
         } catch (Exception e) {
             emitter.onError(e);
         }

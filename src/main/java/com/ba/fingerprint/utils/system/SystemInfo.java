@@ -5,10 +5,10 @@ import com.ba.fingerprint.utils.logger.MyLogger;
 public class SystemInfo {
 
     public static void printSystemInfo(){
-        MyLogger.writeLog("--------APP RUNNING ON----------");
-        MyLogger.writeLog("Java: " +javaVersion());
-        MyLogger.writeLog("JavaFx: " +javafxVersion());
-        MyLogger.writeLog("---------------------------------");
+        MyLogger.writeLog(SystemInfo.class,"--------APP RUNNING ON----------");
+        MyLogger.writeLog(SystemInfo.class,"Java: " +javaVersion());
+        MyLogger.writeLog(SystemInfo.class,"JavaFx: " +javafxVersion());
+        MyLogger.writeLog(SystemInfo.class,"---------------------------------");
     }
     private static String javaVersion() {
         return System.getProperty("java.version");
