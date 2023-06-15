@@ -4,7 +4,7 @@ import com.ba.fingerprint.common.ConsolePrinter;
 import com.ba.fingerprint.common.DeviceHelper;
 import com.ba.fingerprint.common.NFIQFingerAllow;
 import com.ba.fingerprint.common.storage.FileConstant;
-import com.ba.fingerprint.exception.FingerPrintConnectException;
+import com.ba.fingerprint.exception.FingerprintException;
 import com.ba.fingerprint.interfaces.DermalogRunner;
 import com.ba.fingerprint.interfaces.FingerprintStatus;
 import com.ba.fingerprint.utils.logger.MyLogger;
@@ -62,7 +62,7 @@ public class FingerNFIQScanner implements DermalogRunner {
             //open device
             device = DeviceHelper.openFirstFingerprintDevice(sdk);
             if (null == device) {
-                throw new FingerPrintConnectException("No supported Fingerprint Device found! Make sure you have a connected Fingerprint Device.");
+                throw new FingerprintException("No supported Fingerprint Device found! Make sure you have a connected Fingerprint Device.");
             } else {
                 ConsolePrinter.print("Selected device: " + device);
             }
@@ -216,13 +216,13 @@ public class FingerNFIQScanner implements DermalogRunner {
 
     private void initErrorException(ErrorArgument error) {
         if (rightHandFingerStatus != null) {
-            rightHandFingerStatus.onError(new FingerPrintConnectException(error.getMessage()));
+            rightHandFingerStatus.onError(new FingerprintException(error.getMessage()));
         }
         if (leftHandFingerStatus != null) {
-            leftHandFingerStatus.onError(new FingerPrintConnectException(error.getMessage()));
+            leftHandFingerStatus.onError(new FingerprintException(error.getMessage()));
         }
         if (leftRightThumbStatus != null) {
-            leftRightThumbStatus.onError(new FingerPrintConnectException(error.getMessage()));
+            leftRightThumbStatus.onError(new FingerprintException(error.getMessage()));
         }
     }
 

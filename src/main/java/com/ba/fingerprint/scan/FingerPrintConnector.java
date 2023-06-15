@@ -1,7 +1,7 @@
 package com.ba.fingerprint.scan;
 
 import com.ba.fingerprint.common.DeviceHelper;
-import com.ba.fingerprint.exception.FingerPrintConnectException;
+import com.ba.fingerprint.exception.FingerprintException;
 import com.dermalog.biometricpassportsdk.BiometricPassportException;
 import com.dermalog.biometricpassportsdk.BiometricPassportSdk;
 import com.dermalog.biometricpassportsdk.Device;
@@ -26,11 +26,11 @@ public class FingerPrintConnector {
             try {
                 device = DeviceHelper.openFirstFingerprintDevice(sdk);
             } catch (BiometricPassportException e) {
-                throw new FingerPrintConnectException("No supported Fingerprint Device found! Make sure you have a connected Fingerprint Device.");
+                throw new FingerprintException("No supported Fingerprint Device found! Make sure you have a connected Fingerprint Device.");
             }
         }
         if (null == device) {
-            throw new FingerPrintConnectException("No supported Fingerprint Device found! Make sure you have a connected Fingerprint Device.");
+            throw new FingerprintException("No supported Fingerprint Device found! Make sure you have a connected Fingerprint Device.");
         }
         device.dispose();
         sdk.dispose();

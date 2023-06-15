@@ -107,6 +107,9 @@ public class ImageSaver {
         initPath(FileConstant.LEFT_RIGHT_THUMB_PREVIEW_PATH);
         initPath(FileConstant.LEFT_RIGHT_THUMB_FINAL_PATH);
         initPath(FileConstant.LOG_FOLDER);
+
+        initPath(FileConstant.WEBCAM_IMAGE_PREVIEW_PATH);
+        initPath(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
         System.out.println("All required path successfully created");
     }
 
@@ -124,8 +127,8 @@ public class ImageSaver {
         return dir;
     }
 
-    public static String getImagePath(String path) {
-        File dir = new File(saveFolder, path);
+    public static String gePath(String subPath) {
+        File dir = new File(saveFolder, subPath);
         if (dir.exists()) {
             return dir.getPath();
         }
@@ -139,6 +142,9 @@ public class ImageSaver {
         deleteFiles(FileConstant.RIGHT_HAND_FINAL_PATH);
         deleteFiles(FileConstant.LEFT_HAND_PREVIEW_PATH);
         deleteFiles(FileConstant.LEFT_HAND_FINAL_PATH);
+
+        deleteFiles(FileConstant.WEBCAM_IMAGE_PREVIEW_PATH);
+        deleteFiles(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
         return true;
     }
 

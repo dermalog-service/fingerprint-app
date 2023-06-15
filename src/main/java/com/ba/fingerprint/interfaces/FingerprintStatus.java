@@ -1,6 +1,6 @@
 package com.ba.fingerprint.interfaces;
 
-import com.ba.fingerprint.exception.FingerPrintConnectException;
+import com.ba.fingerprint.exception.FingerprintException;
 
 import java.io.File;
 import java.util.List;
@@ -12,5 +12,5 @@ public interface FingerprintStatus {
 
     void onCompleted(List<File> images);
 
-    void onError(FingerPrintConnectException connectException);
+    void onError(FingerprintException connectException);
 }

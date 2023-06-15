@@ -5,7 +5,7 @@ import com.ba.fingerprint.base.FingerDeviceStatus;
 import com.ba.fingerprint.base.InfoStatus;
 import com.ba.fingerprint.common.storage.FileConstant;
 import com.ba.fingerprint.common.storage.ImageSaver;
-import com.ba.fingerprint.exception.FingerPrintConnectException;
+import com.ba.fingerprint.exception.FingerprintException;
 import com.ba.fingerprint.interfaces.DermalogRunner;
 import com.ba.fingerprint.interfaces.FingerprintStatus;
 import com.ba.fingerprint.scan.FingerNFIQScanner;
@@ -271,7 +271,7 @@ public class DashBoardController implements Initializable {
             this.device = FingerPrintConnector.openDevice(FingerPrintConnector.getBiometricPassportSdk());
             initDeviceStatusSuccess();
         } catch (Exception e) {
-            if (e instanceof FingerPrintConnectException) {
+            if (e instanceof FingerprintException) {
                 MyLogger.writeLog(DashBoardController.class,"Device status ::   " + e.getMessage());
                 initDeviceStatusError(e.getMessage());
             }
@@ -423,7 +423,7 @@ public class DashBoardController implements Initializable {
 
 
     private void errorTask(Throwable e) {
-        if (e instanceof FingerPrintConnectException) {
+        if (e instanceof FingerprintException) {
             MyLogger.writeLog(DashBoardController.class,"Device status ::   " + e.getMessage());
             initDeviceStatusError(e.getMessage());
             return;
@@ -459,7 +459,7 @@ public class DashBoardController implements Initializable {
                 }
 
                 @Override
-                public void onError(FingerPrintConnectException connectException) {
+                public void onError(FingerprintException connectException) {
                     emitter.onError(connectException);
                 }
             });
@@ -497,7 +497,7 @@ public class DashBoardController implements Initializable {
                 }
 
                 @Override
-                public void onError(FingerPrintConnectException connectException) {
+                public void onError(FingerprintException connectException) {
                     emitter.onError(connectException);
                 }
             });
@@ -534,7 +534,7 @@ public class DashBoardController implements Initializable {
                 }
 
                 @Override
-                public void onError(FingerPrintConnectException connectException) {
+                public void onError(FingerprintException connectException) {
                     emitter.onError(connectException);
                 }
             });
