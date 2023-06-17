@@ -2,26 +2,17 @@ package com.ba.fingerprint;
 
 import com.ba.fingerprint.callback.FetchDataStatus;
 import com.ba.fingerprint.common.storage.ImageSaver;
-import com.ba.fingerprint.exception.WebcamException;
 import com.ba.fingerprint.model.User;
 import com.ba.fingerprint.utils.PageLoader;
 import com.ba.fingerprint.utils.lacalization.AppLanguage;
 import com.ba.fingerprint.utils.logger.MyLogger;
 import com.ba.fingerprint.utils.system.SystemInfo;
 import com.ba.fingerprint.viewmodel.HomeViewModel;
-import com.github.sarxos.webcam.Webcam;
-import com.github.sarxos.webcam.WebcamPanel;
-import com.github.sarxos.webcam.WebcamTask;
-import javafx.application.Platform;
 import javafx.geometry.Rectangle2D;
-import javafx.scene.Scene;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
-import java.awt.image.BufferedImage;
 import java.util.Locale;
 
 public class MyApplication extends javafx.application.Application {
@@ -36,7 +27,7 @@ public class MyApplication extends javafx.application.Application {
 
         // viewConfigure(stage);
 
-          PageLoader.loadHomePage(stage);
+          PageLoader.loadDashboardPage(stage);
 
         //   PageLoader.loadDemoPage(stage);
       //  webCam(stage);
