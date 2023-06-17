@@ -16,7 +16,6 @@ import com.ba.fingerprint.utils.logger.MyLogger;
 import com.dermalog.biometricpassportsdk.Device;
 import com.dermalog.biometricpassportsdk.enums.NistFingerPosition;
 import com.github.sarxos.webcam.Webcam;
-import com.github.sarxos.webcam.WebcamPanel;
 import com.github.sarxos.webcam.WebcamResolution;
 import com.github.sarxos.webcam.WebcamUtils;
 import io.reactivex.rxjava3.annotations.NonNull;
@@ -28,8 +27,6 @@ import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import javafx.application.Platform;
 import javafx.beans.property.*;
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
 import javafx.concurrent.Task;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.event.ActionEvent;
@@ -44,9 +41,10 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.WritableImage;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Paint;
 
-import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.net.URL;
@@ -68,6 +66,9 @@ public class DashBoardController implements Initializable {
     private Device device;
     @FXML
     private BorderPane basePanel;
+
+    @FXML
+    private VBox mainContentPane;
 
     @FXML
     private Label lblDeviceStatus;
@@ -168,6 +169,12 @@ public class DashBoardController implements Initializable {
     @FXML
     private ProgressIndicator webcamProgressIndecator;
 
+    @FXML
+    private ProgressIndicator progressIndicator;
+
+    @FXML
+    private FlowPane imageCapturePane;
+
     private Observable<Object> rightHandCapture;
     private Observable<Object> leftHandCapture;
     private Observable<Object> leftRightThumbCapture;
@@ -182,7 +189,7 @@ public class DashBoardController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         fingerDeviceStatus = new FingerDeviceStatus(false, "");
-        controllerHelper = new ControllerHelper();
+        controllerHelper = new ControllerHelper(progressIndicator, mainContentPane);
         controllerHelper.initVersionText(lblVersionText);
         checkFingerprintStatus();
         initBtnEvent();
@@ -212,13 +219,13 @@ public class DashBoardController implements Initializable {
     }
 
     private void initBtnEvent() {
-        rhCapture.setOnAction(this::capture);
+        rhCapture.setOnAction(this::fingerCapture);
         rhReset.setOnAction(this::resetBtn);
 
-        lhCapture.setOnAction(this::capture);
+        lhCapture.setOnAction(this::fingerCapture);
         lhReset.setOnAction(this::resetBtn);
 
-        lrThumbCapture.setOnAction(this::capture);
+        lrThumbCapture.setOnAction(this::fingerCapture);
         lrThumbReset.setOnAction(this::resetBtn);
 
         btnCheck.setOnAction(this::onClickCheckBtn);
@@ -228,55 +235,34 @@ public class DashBoardController implements Initializable {
 
 
         btnSubmit.setOnAction(event -> {
-            rhResetTask();
-            lhResetTask();
-            lrThumbResetTask();
-            dialogShow("Task has been completed..");
+            controllerHelper.showProgress();
+            controllerHelper.simulateLongRunningTask(()->{
+                controllerHelper.hideImageCaptureContainer(imageCapturePane);
+                rhResetTask();
+                lhResetTask();
+                lrThumbResetTask();
+                controllerHelper.hideProgress();
+                controllerHelper.dialogShow("Task has been completed..");
+            },3000);
         });
 
     }
 
-    private void onClickImageReset(ActionEvent actionEvent) {
-        imageReset.setDisable(true);
-        ImageSaver.deleteFiles(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
-        initializeWebCam();
-        MyLogger.writeLog(this.getClass(),"Image reset sucessfull..");
-    }
-
-    private void onClickImageCapture(ActionEvent actionEvent) {
-        captureImage();
-    }
-
-    private void captureImage() {
-        btnImgCapture.setDisable(true);
-        BufferedImage image = webcam.getImage();
-        if(image == null){
-            btnImgCapture.setDisable(false);
-            return;
-        }
-        stopCamera = true;
-        String path = ImageSaver.gePath(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
-        File file = new File(path + "/face.png");
-        WebcamUtils.capture(webcam,file);
-        MyLogger.writeLog(this.getClass(),"Capture Image path :: "+file.getAbsolutePath());
-        imageReset.setDisable(false);
-        MyLogger.writeLog(this.getClass(),"Image capture successfull..");
-    }
-
     private void onClickCheckBtn(ActionEvent actionEvent) {
         if (inputId.getText().trim().isEmpty()) {
-            dialogShow("Please insert xxx ID", Alert.AlertType.ERROR);
+            controllerHelper.dialogShow("Please insert xxx ID", Alert.AlertType.ERROR);
             return;
         }
         lblErrorWebCam.visibleProperty().bind(isVisibleWebcamErrorLbl);
         lblErrorWebCam.textProperty().bind(webcamErrorMessage);
         webcamProgressIndecator.visibleProperty().bind(isVisibleWebcamProgressIndicator);
         isVisibleWebcamProgressIndicator.addListener(((observable, oldValue, newValue) -> {
-            if(!newValue){
+            if (!newValue) {
                 btnImgCapture.setDisable(false);
             }
         }));
         imgServer.setImage(new Image(ViewUtils.getResourceFromDrawable("dark.png").toString()));
+        controllerHelper.visibleImageCaptureContainer(imageCapturePane);
         initializeWebCam();
     }
 
@@ -327,7 +313,6 @@ public class DashBoardController implements Initializable {
                 handleResetTask(id);
             }
         }
-
     }
 
     private void rhResetTask() {
@@ -377,13 +362,13 @@ public class DashBoardController implements Initializable {
     }
 
 
-    private void capture(ActionEvent actionEvent) {
+    private void fingerCapture(ActionEvent actionEvent) {
         final Node source = (Node) actionEvent.getSource();
         final String ID = source.getId();
 
         if (fingerDeviceStatus.getIsBusy()) {
             MyLogger.writeLog(DashBoardController.class, fingerDeviceStatus.getCause());
-            dialogShow(fingerDeviceStatus.getCause());
+            controllerHelper.dialogShow(fingerDeviceStatus.getCause());
             return;
         }
 
@@ -405,22 +390,6 @@ public class DashBoardController implements Initializable {
             return;
         }
 
-    }
-
-    private void dialogShow(String msg) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle(null);
-        alert.setHeaderText(null);
-        alert.setContentText(msg);
-        alert.showAndWait();
-    }
-
-    private void dialogShow(String msg, Alert.AlertType alertType) {
-        Alert alert = new Alert(alertType);
-        alert.setTitle(null);
-        alert.setHeaderText(null);
-        alert.setContentText(msg);
-        alert.showAndWait();
     }
 
     private void rightHandCaptureSubscribe() {
@@ -575,7 +544,6 @@ public class DashBoardController implements Initializable {
         }
     }
 
-
     private void captureStartForLeftHand(@NonNull ObservableEmitter<Object> emitter) {
         try {
             MyLogger.writeLog(DashBoardController.class, "device: start");
@@ -649,6 +617,7 @@ public class DashBoardController implements Initializable {
             emitter.onError(e);
         }
     }
+
 
     private void updateCaptureStatus(Label label, InfoStatus infoStatus, String msg) {
         final String message = Optional.ofNullable(msg).orElse("");
@@ -776,6 +745,19 @@ public class DashBoardController implements Initializable {
     }
 
 
+    //image capture task start ...
+    private void onClickImageReset(ActionEvent actionEvent) {
+        imageReset.setDisable(true);
+        ImageSaver.deleteFiles(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
+        initializeWebCam();
+        MyLogger.writeLog(this.getClass(), "Image reset sucessfull..");
+    }
+
+    private void onClickImageCapture(ActionEvent actionEvent) {
+        captureImage();
+    }
+
+
     private void initializeWebCam() {
 
         Task<Void> webCamTask = new Task<Void>() {
@@ -816,6 +798,22 @@ public class DashBoardController implements Initializable {
 
         //  bottomCameraControlPane.setDisable(false);
         //  btnCamreaStart.setDisable(true);
+    }
+
+    private void captureImage() {
+        btnImgCapture.setDisable(true);
+        BufferedImage image = webcam.getImage();
+        if (image == null) {
+            btnImgCapture.setDisable(false);
+            return;
+        }
+        stopCamera = true;
+        String path = ImageSaver.gePath(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
+        File file = new File(path + "/face.png");
+        WebcamUtils.capture(webcam, file);
+        MyLogger.writeLog(this.getClass(), "Capture Image path :: " + file.getAbsolutePath());
+        imageReset.setDisable(false);
+        MyLogger.writeLog(this.getClass(), "Image capture successfull..");
     }
 
 
