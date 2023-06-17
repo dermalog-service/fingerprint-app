@@ -4,6 +4,8 @@
 <?import javafx.geometry.Rectangle2D?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
@@ -12,7 +14,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane fx:id="basePanel" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="650.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ba.fingerprint.controller.DashBoardController">
+<BorderPane fx:id="basePanel" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="1000.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ba.fingerprint.controller.DashBoardController">
    <center>
       <VBox prefHeight="200.0" prefWidth="100.0" BorderPane.alignment="CENTER">
          <children>
@@ -69,7 +71,7 @@
                         </StackPane>
                         <StackPane prefHeight="150.0" prefWidth="200.0">
                            <children>
-                              <ImageView fx:id="rhPreviewImg" fitHeight="240.0" fitWidth="378.0" pickOnBounds="true" preserveRatio="true">
+                              <ImageView fx:id="rhPreviewImg" fitHeight="200.0" fitWidth="378.0" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../drawable/default_preview.bmp" />
                                  </image>
@@ -232,7 +234,7 @@
                         </StackPane>
                         <StackPane prefHeight="150.0" prefWidth="200.0">
                            <children>
-                              <ImageView fx:id="lhPreviewImg" fitHeight="240.0" fitWidth="378.0" pickOnBounds="true" preserveRatio="true">
+                              <ImageView fx:id="lhPreviewImg" fitHeight="200.0" fitWidth="378.0" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../drawable/default_preview.bmp" />
                                  </image>
@@ -395,7 +397,7 @@
                         </StackPane>
                         <StackPane prefHeight="150.0" prefWidth="200.0">
                            <children>
-                              <ImageView fx:id="lrThumbPreviewImg" fitHeight="240.0" fitWidth="378.0" pickOnBounds="true" preserveRatio="true">
+                              <ImageView fx:id="lrThumbPreviewImg" fitHeight="200.0" fitWidth="378.0" pickOnBounds="true" preserveRatio="true">
                                  <image>
                                     <Image url="@../drawable/default_preview.bmp" />
                                  </image>
@@ -484,6 +486,120 @@
                   </VBox>
                </children>
             </FlowPane>
+            <StackPane prefHeight="20.0" prefWidth="200.0">
+               <children>
+                  <Label text="IMAGE CAPTURE" StackPane.alignment="TOP_CENTER">
+                     <font>
+                        <Font name="System Bold" size="16.0" />
+                     </font>
+                  </Label>
+               </children>
+               <VBox.margin>
+                  <Insets bottom="8.0" top="8.0" />
+               </VBox.margin>
+            </StackPane>
+            <StackPane layoutX="10.0" layoutY="554.0" prefHeight="100.0">
+               <children>
+                  <VBox alignment="TOP_CENTER" StackPane.alignment="TOP_CENTER">
+                     <children>
+                        <TextField fx:id="inputId" alignment="CENTER" maxWidth="500.0" prefHeight="40.0" promptText="xx id" VBox.vgrow="NEVER">
+                           <font>
+                              <Font name="System Bold" size="14.0" />
+                           </font>
+                        </TextField>
+                        <Button fx:id="btnCheck" mnemonicParsing="false" prefHeight="40.0" prefWidth="80.0" text="CHECK">
+                           <VBox.margin>
+                              <Insets top="10.0" />
+                           </VBox.margin>
+                        </Button>
+                     </children>
+                     <StackPane.margin>
+                        <Insets />
+                     </StackPane.margin>
+                  </VBox>
+               </children>
+            </StackPane>
+            <FlowPane alignment="TOP_CENTER" prefHeight="200.0" prefWidth="200.0">
+               <children>
+                  <VBox prefHeight="200.0" prefWidth="500.0" style="-fx-border-color: D8C4B6;">
+                     <children>
+                        <StackPane prefHeight="50.0" prefWidth="200.0">
+                           <children>
+                              <Label text="SERVER IMAGE">
+                                 <font>
+                                    <Font name="System Bold" size="14.0" />
+                                 </font>
+                                 <padding>
+                                    <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                 </padding>
+                              </Label>
+                           </children>
+                        </StackPane>
+                        <StackPane prefHeight="150.0" prefWidth="200.0">
+                           <children>
+                              <ImageView fx:id="imgServer" fitHeight="200.0" fitWidth="378.0" pickOnBounds="true" preserveRatio="true">
+                                 <image>
+                                    <Image url="@../drawable/default_preview.bmp" />
+                                 </image>
+                                 <viewport>
+                                    <Rectangle2D />
+                                 </viewport>
+                              </ImageView>
+                           </children>
+                           <VBox.margin>
+                              <Insets bottom="8.0" top="8.0" />
+                           </VBox.margin>
+                        </StackPane>
+                     </children>
+                  </VBox>
+                  <VBox prefHeight="200.0" prefWidth="500.0" style="-fx-border-color: D8C4B6;">
+                     <children>
+                        <StackPane prefHeight="50.0" prefWidth="200.0">
+                           <children>
+                              <Label text="CURRENT IMAGE">
+                                 <font>
+                                    <Font name="System Bold" size="14.0" />
+                                 </font>
+                                 <padding>
+                                    <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                 </padding>
+                              </Label>
+                              <Button fx:id="imageReset" disable="true" mnemonicParsing="false" text="Reset" StackPane.alignment="CENTER_RIGHT">
+                                 <StackPane.margin>
+                                    <Insets right="5.0" />
+                                 </StackPane.margin>
+                              </Button>
+                              <Button fx:id="btnImgCapture" disable="true" mnemonicParsing="false" text="Capture" StackPane.alignment="CENTER_RIGHT">
+                                 <StackPane.margin>
+                                    <Insets right="60.0" />
+                                 </StackPane.margin>
+                              </Button>
+                           </children>
+                        </StackPane>
+                        <StackPane prefHeight="150.0" prefWidth="200.0">
+                           <children>
+                              <ImageView fx:id="imgWebCamCapturedImage" fitHeight="200.0" fitWidth="378.0" pickOnBounds="true" preserveRatio="true">
+                                 <image>
+                                    <Image url="@../drawable/default_preview.bmp" />
+                                 </image>
+                                 <viewport>
+                                    <Rectangle2D />
+                                 </viewport>
+                                 <StackPane.margin>
+                                    <Insets bottom="8.0" />
+                                 </StackPane.margin>
+                              </ImageView>
+                              <Label fx:id="lblErrorWebCam" text="Camera not found" textFill="#cd1818" visible="false" />
+                              <ProgressIndicator fx:id="webcamProgressIndecator" maxHeight="80.0" maxWidth="80.0" prefHeight="80.0" prefWidth="80.0" visible="false" />
+                           </children>
+                           <VBox.margin>
+                              <Insets top="8.0" />
+                           </VBox.margin>
+                        </StackPane>
+                     </children>
+                  </VBox>
+               </children>
+            </FlowPane>
          </children>
       </VBox>
    </center>
@@ -491,7 +607,7 @@
       <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
    </padding>
    <bottom>
-      <StackPane prefHeight="50.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+      <StackPane prefHeight="20.0" prefWidth="200.0" BorderPane.alignment="CENTER">
          <children>
             <Label fx:id="lblVersionText" text="Version : 1.0" StackPane.alignment="BOTTOM_LEFT">
                <font>

@@ -20,7 +20,7 @@ import java.util.logging.Logger;
 public class WebcamUtils {
 
 
-    public File convertBufferImageToFile(BufferedImage image) {
+    public static File convertBufferImageToFile(BufferedImage image) {
         final String previewPath = ImageSaver.gePath(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
         if (Objects.isNull(previewPath) || previewPath.isEmpty()) {
             throw new WebcamException("Invalid file path");

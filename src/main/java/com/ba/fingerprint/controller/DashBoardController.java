@@ -15,6 +15,10 @@ import com.ba.fingerprint.utils.ViewUtils;
 import com.ba.fingerprint.utils.logger.MyLogger;
 import com.dermalog.biometricpassportsdk.Device;
 import com.dermalog.biometricpassportsdk.enums.NistFingerPosition;
+import com.github.sarxos.webcam.Webcam;
+import com.github.sarxos.webcam.WebcamPanel;
+import com.github.sarxos.webcam.WebcamResolution;
+import com.github.sarxos.webcam.WebcamUtils;
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.core.ObservableEmitter;
@@ -23,24 +27,37 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import javafx.application.Platform;
+import javafx.beans.property.*;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
+import javafx.concurrent.Task;
+import javafx.embed.swing.SwingFXUtils;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.image.WritableImage;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.paint.Paint;
 
+import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static com.ba.fingerprint.base.InfoStatus.*;
+import static com.ba.fingerprint.utils.MessageText.WEB_CAM_NOT_FONUND_MSG;
 
 public class DashBoardController implements Initializable {
 
@@ -127,9 +144,40 @@ public class DashBoardController implements Initializable {
     @FXML
     private Label lblVersionText;
 
+    @FXML
+    private TextField inputId;
+
+    @FXML
+    private Button btnCheck;
+
+    @FXML
+    private ImageView imgServer;
+
+    @FXML
+    private Button imageReset;
+
+    @FXML
+    private Button btnImgCapture;
+
+    @FXML
+    private ImageView imgWebCamCapturedImage;
+
+    @FXML
+    private Label lblErrorWebCam;
+
+    @FXML
+    private ProgressIndicator webcamProgressIndecator;
+
     private Observable<Object> rightHandCapture;
     private Observable<Object> leftHandCapture;
     private Observable<Object> leftRightThumbCapture;
+
+    private Webcam webcam;
+    private boolean stopCamera = true;
+    private final ObjectProperty<Image> imageProperty = new SimpleObjectProperty<Image>();
+    private final BooleanProperty isVisibleWebcamErrorLbl = new SimpleBooleanProperty(false);
+    private final BooleanProperty isVisibleWebcamProgressIndicator = new SimpleBooleanProperty(false);
+    private final StringProperty webcamErrorMessage = new SimpleStringProperty();
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -139,8 +187,9 @@ public class DashBoardController implements Initializable {
         checkFingerprintStatus();
         initBtnEvent();
         MyApplication.getPrimaryStage().setOnCloseRequest(we -> {
-            MyLogger.writeLog(DashBoardController.class,"Stage is closing");
+            MyLogger.writeLog(DashBoardController.class, "Stage is closing");
             checkFingerprintStatus();
+            disposeWebCamCamera();
         });
         initObserver();
 
@@ -172,6 +221,11 @@ public class DashBoardController implements Initializable {
         lrThumbCapture.setOnAction(this::capture);
         lrThumbReset.setOnAction(this::resetBtn);
 
+        btnCheck.setOnAction(this::onClickCheckBtn);
+
+        btnImgCapture.setOnAction(this::onClickImageCapture);
+        imageReset.setOnAction(this::onClickImageReset);
+
 
         btnSubmit.setOnAction(event -> {
             rhResetTask();
@@ -180,6 +234,50 @@ public class DashBoardController implements Initializable {
             dialogShow("Task has been completed..");
         });
 
+    }
+
+    private void onClickImageReset(ActionEvent actionEvent) {
+        imageReset.setDisable(true);
+        ImageSaver.deleteFiles(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
+        initializeWebCam();
+        MyLogger.writeLog(this.getClass(),"Image reset sucessfull..");
+    }
+
+    private void onClickImageCapture(ActionEvent actionEvent) {
+        captureImage();
+    }
+
+    private void captureImage() {
+        btnImgCapture.setDisable(true);
+        BufferedImage image = webcam.getImage();
+        if(image == null){
+            btnImgCapture.setDisable(false);
+            return;
+        }
+        stopCamera = true;
+        String path = ImageSaver.gePath(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
+        File file = new File(path + "/face.png");
+        WebcamUtils.capture(webcam,file);
+        MyLogger.writeLog(this.getClass(),"Capture Image path :: "+file.getAbsolutePath());
+        imageReset.setDisable(false);
+        MyLogger.writeLog(this.getClass(),"Image capture successfull..");
+    }
+
+    private void onClickCheckBtn(ActionEvent actionEvent) {
+        if (inputId.getText().trim().isEmpty()) {
+            dialogShow("Please insert xxx ID", Alert.AlertType.ERROR);
+            return;
+        }
+        lblErrorWebCam.visibleProperty().bind(isVisibleWebcamErrorLbl);
+        lblErrorWebCam.textProperty().bind(webcamErrorMessage);
+        webcamProgressIndecator.visibleProperty().bind(isVisibleWebcamProgressIndicator);
+        isVisibleWebcamProgressIndicator.addListener(((observable, oldValue, newValue) -> {
+            if(!newValue){
+                btnImgCapture.setDisable(false);
+            }
+        }));
+        imgServer.setImage(new Image(ViewUtils.getResourceFromDrawable("dark.png").toString()));
+        initializeWebCam();
     }
 
     private void resetBtn(ActionEvent actionEvent) {
@@ -210,17 +308,17 @@ public class DashBoardController implements Initializable {
         // alert.setTitle("Confirmation Dialog");
         alert.setHeaderText(null);
         alert.setContentText(MessageText.RESET_BUTTON_CLICK_CONFIRMATION_MSG);
-        ButtonType yes = new ButtonType("Yes",ButtonBar.ButtonData.YES);
+        ButtonType yes = new ButtonType("Yes", ButtonBar.ButtonData.YES);
         ButtonType no = new ButtonType("No", ButtonBar.ButtonData.CANCEL_CLOSE);
-        alert.getButtonTypes().setAll( yes, no);
+        alert.getButtonTypes().setAll(yes, no);
 
         //Deactivate Defaultbehavior for yes-Button:
-        Button yesButton = (Button) alert.getDialogPane().lookupButton( yes );
-        yesButton.setDefaultButton( false );
+        Button yesButton = (Button) alert.getDialogPane().lookupButton(yes);
+        yesButton.setDefaultButton(false);
 
         //Activate Defaultbehavior for no-Button:
-        Button noButton = (Button) alert.getDialogPane().lookupButton( no );
-        noButton.setDefaultButton( true );
+        Button noButton = (Button) alert.getDialogPane().lookupButton(no);
+        noButton.setDefaultButton(true);
 
 
         Optional<ButtonType> result = alert.showAndWait();
@@ -240,7 +338,7 @@ public class DashBoardController implements Initializable {
         updateCaptureStatus(lblRHCaptureStatus, NONE, null);
         updateReviewImage(rhPreviewImg, null);
         updateRHFingerImages(new ArrayList<>());
-        MyLogger.writeLog(DashBoardController.class,"RIGHT HAND RESET TASK SUCCESS");
+        MyLogger.writeLog(DashBoardController.class, "RIGHT HAND RESET TASK SUCCESS");
     }
 
     private void lhResetTask() {
@@ -251,7 +349,7 @@ public class DashBoardController implements Initializable {
         updateCaptureStatus(lblLHCaptureStatus, NONE, null);
         updateReviewImage(lhPreviewImg, null);
         updateLHFingerImages(new ArrayList<>());
-        MyLogger.writeLog(DashBoardController.class,"LEFT HAND RESET TASK SUCCESS");
+        MyLogger.writeLog(DashBoardController.class, "LEFT HAND RESET TASK SUCCESS");
     }
 
     private void lrThumbResetTask() {
@@ -262,7 +360,7 @@ public class DashBoardController implements Initializable {
         updateCaptureStatus(lblLRThumbCuptureStatus, NONE, null);
         updateReviewImage(lrThumbPreviewImg, null);
         updateLRThumbFingerImages(new ArrayList<>());
-        MyLogger.writeLog(DashBoardController.class,"LEFT RIGHT THUMB RESET TASK SUCCESS");
+        MyLogger.writeLog(DashBoardController.class, "LEFT RIGHT THUMB RESET TASK SUCCESS");
     }
 
 
@@ -272,7 +370,7 @@ public class DashBoardController implements Initializable {
             initDeviceStatusSuccess();
         } catch (Exception e) {
             if (e instanceof FingerprintException) {
-                MyLogger.writeLog(DashBoardController.class,"Device status ::   " + e.getMessage());
+                MyLogger.writeLog(DashBoardController.class, "Device status ::   " + e.getMessage());
                 initDeviceStatusError(e.getMessage());
             }
         }
@@ -284,25 +382,25 @@ public class DashBoardController implements Initializable {
         final String ID = source.getId();
 
         if (fingerDeviceStatus.getIsBusy()) {
-            MyLogger.writeLog(DashBoardController.class,fingerDeviceStatus.getCause());
+            MyLogger.writeLog(DashBoardController.class, fingerDeviceStatus.getCause());
             dialogShow(fingerDeviceStatus.getCause());
             return;
         }
 
         if (ID.equals(rhCapture.getId())) {
-            MyLogger.writeLog(DashBoardController.class,"CLICK ON RIGHT HAND CAPTURE BUTTON");
+            MyLogger.writeLog(DashBoardController.class, "CLICK ON RIGHT HAND CAPTURE BUTTON");
             rightHandCaptureSubscribe();
             return;
         }
 
         if (ID.equals(lhCapture.getId())) {
-            MyLogger.writeLog(DashBoardController.class,"CLICK ON LEFT HAND CAPTURE BUTTON");
+            MyLogger.writeLog(DashBoardController.class, "CLICK ON LEFT HAND CAPTURE BUTTON");
             leftHandCaptureSubscribe();
             return;
         }
 
         if (ID.equals(lrThumbCapture.getId())) {
-            MyLogger.writeLog(DashBoardController.class,"CLICK ON LEFT RIGHT THUMB CAPTURE BUTTON");
+            MyLogger.writeLog(DashBoardController.class, "CLICK ON LEFT RIGHT THUMB CAPTURE BUTTON");
             leftRightThumbCaptureSubscribe();
             return;
         }
@@ -311,6 +409,14 @@ public class DashBoardController implements Initializable {
 
     private void dialogShow(String msg) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(null);
+        alert.setHeaderText(null);
+        alert.setContentText(msg);
+        alert.showAndWait();
+    }
+
+    private void dialogShow(String msg, Alert.AlertType alertType) {
+        Alert alert = new Alert(alertType);
         alert.setTitle(null);
         alert.setHeaderText(null);
         alert.setContentText(msg);
@@ -336,14 +442,14 @@ public class DashBoardController implements Initializable {
 
                     @Override
                     public void onError(@NonNull Throwable e) {
-                        MyLogger.writeLog(DashBoardController.class,"RIGHT HAND FINGER CAPTURE FAILURE");
+                        MyLogger.writeLog(DashBoardController.class, "RIGHT HAND FINGER CAPTURE FAILURE");
                         compositeDisposable.clear();
                         errorTask(e);
                     }
 
                     @Override
                     public void onComplete() {
-                        MyLogger.writeLog(DashBoardController.class,"RIGHT HAND FINGER CAPTURE SUCCESS");
+                        MyLogger.writeLog(DashBoardController.class, "RIGHT HAND FINGER CAPTURE SUCCESS");
                         compositeDisposable.clear();
                         enableRightHandResetButton();
                         fingerDeviceStatus = new FingerDeviceStatus(false, "");
@@ -371,14 +477,14 @@ public class DashBoardController implements Initializable {
 
                     @Override
                     public void onError(@NonNull Throwable e) {
-                        MyLogger.writeLog(DashBoardController.class,"RIGHT HAND FINGER CAPTURE FAILURE");
+                        MyLogger.writeLog(DashBoardController.class, "RIGHT HAND FINGER CAPTURE FAILURE");
                         compositeDisposable.clear();
                         errorTask(e);
                     }
 
                     @Override
                     public void onComplete() {
-                        MyLogger.writeLog(DashBoardController.class,"RIGHT HAND FINGER CAPTURE SUCCESS");
+                        MyLogger.writeLog(DashBoardController.class, "RIGHT HAND FINGER CAPTURE SUCCESS");
                         compositeDisposable.clear();
                         enableLeftHandResetButton();
                         fingerDeviceStatus = new FingerDeviceStatus(false, "");
@@ -406,14 +512,14 @@ public class DashBoardController implements Initializable {
 
                     @Override
                     public void onError(@NonNull Throwable e) {
-                        MyLogger.writeLog(DashBoardController.class,"RIGHT HAND FINGER CAPTURE FAILURE");
+                        MyLogger.writeLog(DashBoardController.class, "RIGHT HAND FINGER CAPTURE FAILURE");
                         compositeDisposable.clear();
                         errorTask(e);
                     }
 
                     @Override
                     public void onComplete() {
-                        MyLogger.writeLog(DashBoardController.class,"RIGHT HAND FINGER CAPTURE SUCCESS");
+                        MyLogger.writeLog(DashBoardController.class, "RIGHT HAND FINGER CAPTURE SUCCESS");
                         compositeDisposable.clear();
                         enableLeftRightThumbResetButton();
                         fingerDeviceStatus = new FingerDeviceStatus(false, "");
@@ -424,18 +530,17 @@ public class DashBoardController implements Initializable {
 
     private void errorTask(Throwable e) {
         if (e instanceof FingerprintException) {
-            MyLogger.writeLog(DashBoardController.class,"Device status ::   " + e.getMessage());
+            MyLogger.writeLog(DashBoardController.class, "Device status ::   " + e.getMessage());
             initDeviceStatusError(e.getMessage());
             return;
         }
-        MyLogger.writeLog(DashBoardController.class,e.toString());
+        MyLogger.writeLog(DashBoardController.class, e.toString());
     }
-
 
 
     private void captureStartForRightHand(@NonNull ObservableEmitter<Object> emitter) {
         try {
-            MyLogger.writeLog(DashBoardController.class,"device: start");
+            MyLogger.writeLog(DashBoardController.class, "device: start");
             initDeviceStatusSuccess();
             DermalogRunner runner = new FingerNFIQScanner();
             runner.setOnRightHandFingerStatus(new FingerprintStatus() {
@@ -452,7 +557,7 @@ public class DashBoardController implements Initializable {
 
                 @Override
                 public void onCompleted(List<File> images) {
-                    MyLogger.writeLog(DashBoardController.class,"onComplete....");
+                    MyLogger.writeLog(DashBoardController.class, "onComplete....");
                     updateRHFingerImages(images);
                     updateCaptureStatus(lblRHCaptureStatus, SUCCESS, "Fingerprint successfully captured...");
                     runner.stopCapture();
@@ -464,7 +569,7 @@ public class DashBoardController implements Initializable {
                 }
             });
             runner.start();
-            MyLogger.writeLog(DashBoardController.class,"device: stop");
+            MyLogger.writeLog(DashBoardController.class, "device: stop");
         } catch (Exception e) {
             emitter.onError(e);
         }
@@ -473,7 +578,7 @@ public class DashBoardController implements Initializable {
 
     private void captureStartForLeftHand(@NonNull ObservableEmitter<Object> emitter) {
         try {
-            MyLogger.writeLog(DashBoardController.class,"device: start");
+            MyLogger.writeLog(DashBoardController.class, "device: start");
             initDeviceStatusSuccess();
             DermalogRunner runner = new FingerNFIQScanner();
             runner.setOnLeftHandFingerStatus(new FingerprintStatus() {
@@ -490,7 +595,7 @@ public class DashBoardController implements Initializable {
 
                 @Override
                 public void onCompleted(List<File> images) {
-                    MyLogger.writeLog(DashBoardController.class,"onComplete....");
+                    MyLogger.writeLog(DashBoardController.class, "onComplete....");
                     updateLHFingerImages(images);
                     updateCaptureStatus(lblLHCaptureStatus, SUCCESS, "Fingerprint successfully captured...");
                     runner.stopCapture();
@@ -502,7 +607,7 @@ public class DashBoardController implements Initializable {
                 }
             });
             runner.start();
-            MyLogger.writeLog(DashBoardController.class,"device: stop");
+            MyLogger.writeLog(DashBoardController.class, "device: stop");
         } catch (Exception e) {
             emitter.onError(e);
         }
@@ -510,7 +615,7 @@ public class DashBoardController implements Initializable {
 
     private void captureStartForLefRightThumb(@NonNull ObservableEmitter<Object> emitter) {
         try {
-            MyLogger.writeLog(DashBoardController.class,"device: start");
+            MyLogger.writeLog(DashBoardController.class, "device: start");
             initDeviceStatusSuccess();
             DermalogRunner runner = new FingerNFIQScanner();
             runner.setOnLeftRightThumbFingerStatus(new FingerprintStatus() {
@@ -527,7 +632,7 @@ public class DashBoardController implements Initializable {
 
                 @Override
                 public void onCompleted(List<File> images) {
-                    MyLogger.writeLog(DashBoardController.class,"onComplete....");
+                    MyLogger.writeLog(DashBoardController.class, "onComplete....");
                     updateLRThumbFingerImages(images);
                     updateCaptureStatus(lblLRThumbCuptureStatus, SUCCESS, "Fingerprint successfully captured...");
                     runner.stopCapture();
@@ -539,7 +644,7 @@ public class DashBoardController implements Initializable {
                 }
             });
             runner.start();
-            MyLogger.writeLog(DashBoardController.class,"device: stop");
+            MyLogger.writeLog(DashBoardController.class, "device: stop");
         } catch (Exception e) {
             emitter.onError(e);
         }
@@ -670,6 +775,113 @@ public class DashBoardController implements Initializable {
         Platform.runLater(() -> lrThumbReset.setDisable(false));
     }
 
+
+    private void initializeWebCam() {
+
+        Task<Void> webCamTask = new Task<Void>() {
+
+            @Override
+            protected Void call() throws Exception {
+
+                if (webcam != null) {
+                    disposeWebCamCamera();
+                }
+
+                webcam = Webcam.getDefault();
+                if (webcam == null) {
+                    MyLogger.writeLog(this.getClass(), "initializeWebCam :: Webcam not found");
+                    Platform.runLater(() -> {
+                        webcamErrorMessage.set(WEB_CAM_NOT_FONUND_MSG);
+                        isVisibleWebcamErrorLbl.set(true);
+                        imageProperty.set(new Image(ViewUtils.getResourceFromDrawable("default_preview.bmp").toString()));
+                    });
+                    return null;
+                }
+
+                Platform.runLater(() -> {
+                            isVisibleWebcamErrorLbl.set(false);
+                            isVisibleWebcamProgressIndicator.set(true);
+                        }
+                );
+                webcam.setViewSize(WebcamResolution.VGA.getSize());
+                webcam.open();
+                startWebCamStream();
+                return null;
+            }
+        };
+
+        Thread webCamThread = new Thread(webCamTask);
+        webCamThread.setDaemon(true);
+        webCamThread.start();
+
+        //  bottomCameraControlPane.setDisable(false);
+        //  btnCamreaStart.setDisable(true);
+    }
+
+
+    protected void startWebCamStream() {
+
+        stopCamera = false;
+
+        Task<Void> task = new Task<Void>() {
+
+            @Override
+            protected Void call() throws Exception {
+
+                final AtomicReference<WritableImage> ref = new AtomicReference<>();
+                BufferedImage img = null;
+
+                while (!stopCamera) {
+                    try {
+                        if ((img = webcam.getImage()) != null) {
+                            ref.set(SwingFXUtils.toFXImage(img, ref.get()));
+                            img.flush();
+                            Platform.runLater(() -> {
+                                if (isVisibleWebcamProgressIndicator.get()) {
+                                    isVisibleWebcamProgressIndicator.set(false);
+                                }
+                            });
+                            Platform.runLater(new Runnable() {
+
+                                @Override
+                                public void run() {
+                                    imageProperty.set(ref.get());
+                                }
+                            });
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
+
+                return null;
+            }
+        };
+
+        Thread th = new Thread(task);
+        th.setDaemon(true);
+        th.start();
+        imgWebCamCapturedImage.imageProperty().bind(imageProperty);
+
+    }
+
+
+    protected void disposeWebCamCamera() {
+        stopCamera = true;
+        if (webcam != null) {
+            webcam.close();
+        }
+    }
+
+    protected void startWebCamCamera() {
+        stopCamera = false;
+        startWebCamStream();
+    }
+
+
+    protected void stopWebCamCamera() {
+        stopCamera = true;
+    }
 
 
 }
