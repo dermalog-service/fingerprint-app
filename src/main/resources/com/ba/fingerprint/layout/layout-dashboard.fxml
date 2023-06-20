@@ -519,11 +519,6 @@
                               <Insets />
                            </StackPane.margin>
                         </VBox>
-                        <Button mnemonicParsing="false" prefWidth="100.0" text="Submit" StackPane.alignment="BASELINE_RIGHT">
-                           <font>
-                              <Font name="System Bold" size="18.0" />
-                           </font>
-                        </Button>
                      </children>
                   </StackPane>
                   <FlowPane fx:id="imageCapturePane" alignment="TOP_CENTER" prefHeight="200.0" prefWidth="200.0">
@@ -622,7 +617,7 @@
                                           <Insets right="5.0" />
                                        </StackPane.margin>
                                     </Button>
-                                    <Button fx:id="btnSignatureCapture" disable="true" mnemonicParsing="false" text="Capture" StackPane.alignment="CENTER_RIGHT">
+                                    <Button fx:id="btnSignatureCapture" mnemonicParsing="false" text="Capture" StackPane.alignment="CENTER_RIGHT">
                                        <StackPane.margin>
                                           <Insets right="60.0" />
                                        </StackPane.margin>
@@ -631,19 +626,33 @@
                               </StackPane>
                               <StackPane prefHeight="150.0" prefWidth="200.0">
                                  <children>
-                                    <ImageView fx:id="imgSignature" fitHeight="200.0" fitWidth="378.0" pickOnBounds="true" preserveRatio="true">
-                                       <image>
-                                          <Image url="@../drawable/default_preview.bmp" />
-                                       </image>
-                                       <viewport>
-                                          <Rectangle2D />
-                                       </viewport>
-                                       <StackPane.margin>
-                                          <Insets bottom="8.0" />
-                                       </StackPane.margin>
-                                    </ImageView>
-                                    <Label fx:id="lblErrorSignature" text="Camera not found" textFill="#cd1818" visible="false" />
-                                    <ProgressIndicator fx:id="webcamProgressIndecator1" maxHeight="80.0" maxWidth="80.0" prefHeight="80.0" prefWidth="80.0" visible="false" />
+                                    <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
+                                       <children>
+                                          <StackPane prefHeight="20.0" prefWidth="200.0" style="-fx-background-color: F5EFE7;">
+                                             <children>
+                                                <Label fx:id="lblSignatueCaptueStatus">
+                                                   <font>
+                                                      <Font name="System Bold Italic" size="14.0" />
+                                                   </font>
+                                                   <padding>
+                                                      <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                                   </padding>
+                                                </Label>
+                                             </children>
+                                          </StackPane>
+                                          <ImageView fx:id="imgSignature" fitHeight="200.0" fitWidth="378.0" pickOnBounds="true" preserveRatio="true">
+                                             <image>
+                                                <Image url="@../drawable/default_preview.bmp" />
+                                             </image>
+                                             <viewport>
+                                                <Rectangle2D />
+                                             </viewport>
+                                             <VBox.margin>
+                                                <Insets bottom="5.0" top="5.0" />
+                                             </VBox.margin>
+                                          </ImageView>
+                                       </children>
+                                    </VBox>
                                  </children>
                                  <VBox.margin>
                                     <Insets top="8.0" />
