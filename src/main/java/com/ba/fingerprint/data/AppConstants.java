@@ -9,7 +9,12 @@ public class AppConstants {
 
     public static final String VERSION_TEXT = "Version 1.0";
     public static final StringProperty versionText = new SimpleStringProperty(AppConstants.VERSION_TEXT);
-    public static String BASE_URL = "https://jsonplaceholder.typicode.com";
+  //  public static final String BASE_URL = "https://jsonplaceholder.typicode.com";
+    public static final String BASE_URL = "https://dev-eplotrajuk.oss.net.bd";
+
+    public static final String USER_NAME = "rajuk_attendance_collection";
+    public static final String PASSWORD = "#at@rajuk@collection#";
+    public static final String CLIENT_ID = "attendence_collection";
 
     //for blow 400 retrofit will throw Exception so using an unused code
     public static final int ERROR_CODE = 419;

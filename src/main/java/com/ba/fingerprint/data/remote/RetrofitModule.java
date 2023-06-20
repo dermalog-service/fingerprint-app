@@ -1,6 +1,7 @@
 package com.ba.fingerprint.data.remote;
 
 import com.ba.fingerprint.data.AppConstants;
+import com.ba.fingerprint.utils.logger.MyLogger;
 import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -36,7 +37,8 @@ public class RetrofitModule {
     private static OkHttpClient getProtectedHeader(HttpLoggingInterceptor interceptor) {
         Interceptor headerInterceptor = chain -> {
             Request newRequest = chain.request().newBuilder()
-                    .addHeader("Authorization", "Bearer " + AppConstants.getToken())
+                   // .addHeader("Authorization", "Bearer " + AppConstants.getToken())
+                    .addHeader("APIAuthorization","bearer " + AppConstants.getToken())
                     .build();
             return chain.proceed(newRequest);
         };
@@ -53,7 +55,7 @@ public class RetrofitModule {
 
     private static HttpLoggingInterceptor getHttpLoggingInterceptor() {
         HttpLoggingInterceptor interceptor = new HttpLoggingInterceptor(message
-                -> System.out.println(String.format("OkHttp:\n %s", message)));
+                -> MyLogger.writeLog(RetrofitModule.class,String.format("OkHttp:\n %s", message)));
         interceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
         return interceptor;
     }

@@ -3,6 +3,7 @@ package com.ba.fingerprint.controller;
 import com.ba.fingerprint.MyApplication;
 import com.ba.fingerprint.base.FingerDeviceStatus;
 import com.ba.fingerprint.base.InfoStatus;
+import com.ba.fingerprint.callback.FetchDataStatus;
 import com.ba.fingerprint.common.storage.FileConstant;
 import com.ba.fingerprint.common.storage.ImageSaver;
 import com.ba.fingerprint.exception.FingerprintException;
@@ -11,6 +12,9 @@ import com.ba.fingerprint.interfaces.DermalogRunner;
 import com.ba.fingerprint.interfaces.FingerprintStatus;
 import com.ba.fingerprint.interfaces.SignatureStatus;
 import com.ba.fingerprint.interfaces.SingnatureRunner;
+import com.ba.fingerprint.model.remote.AttendenceInfoResponseBody;
+import com.ba.fingerprint.model.remote.Token;
+import com.ba.fingerprint.model.remote.TrackBean;
 import com.ba.fingerprint.scan.FingerNFIQScanner;
 import com.ba.fingerprint.scan.FingerPrintConnector;
 import com.ba.fingerprint.scan.SignatureTask;
@@ -65,6 +69,7 @@ public class DashBoardController implements Initializable {
 
     private final CompositeDisposable compositeDisposable = new CompositeDisposable();
     private ControllerHelper controllerHelper;
+    private RemoteDataHelper dataHelper;
 
     private FingerDeviceStatus fingerDeviceStatus;
     private Device device;
@@ -205,6 +210,7 @@ public class DashBoardController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        dataHelper = new RemoteDataHelper();
         fingerDeviceStatus = new FingerDeviceStatus(false, "");
         controllerHelper = new ControllerHelper(progressIndicator, mainContentPane);
         controllerHelper.initVersionText(lblVersionText);
@@ -260,16 +266,55 @@ public class DashBoardController implements Initializable {
 
 
         btnSubmit.setOnAction(event -> {
-            controllerHelper.showProgress();
-            controllerHelper.simulateLongRunningTask(() -> {
-                rhResetTask();
-                lhResetTask();
-                lrThumbResetTask();
-                singnatureResetTask();
-                webcamReset();
-                controllerHelper.hideProgress();
-                controllerHelper.dialogShow("Task has been completed..");
-            }, 3000);
+//            controllerHelper.showProgress();
+//            controllerHelper.simulateLongRunningTask(() -> {
+//                rhResetTask();
+//                lhResetTask();
+//                lrThumbResetTask();
+//                singnatureResetTask();
+//                webcamReset();
+//                controllerHelper.hideProgress();
+//                controllerHelper.dialogShow("Task has been completed..");
+//            }, 3000);
+//
+//            dataHelper.fetchToken(new FetchDataStatus<Token>() {
+//                @Override
+//                public void loading(Token data) {
+//                    controllerHelper.showProgress();
+//                }
+//
+//                @Override
+//                public void success(Token data) {
+//                    controllerHelper.hideProgress();
+//                    MyLogger.writeLog(this.getClass(),data.toString());
+//                }
+//
+//                @Override
+//                public void error(String msg, Token data) {
+//                    controllerHelper.hideProgress();
+//                }
+//            });
+            TrackBean trackBean = new TrackBean();
+            trackBean.setTrackingNo("RT191600E7");
+            dataHelper.flatMapExecution(trackBean, new FetchDataStatus<AttendenceInfoResponseBody>() {
+                @Override
+                public void loading(AttendenceInfoResponseBody data) {
+                    controllerHelper.showProgress();
+                }
+
+                @Override
+                public void success(AttendenceInfoResponseBody data) {
+                    controllerHelper.hideProgress();
+                    System.out.println(data);
+                }
+
+                @Override
+                public void error(String msg, AttendenceInfoResponseBody data) {
+                    controllerHelper.hideProgress();
+                    System.out.println("FRAbb ::::::   "+msg);
+                }
+            });
+
         });
 
     }

@@ -1,8 +1,12 @@
 package com.ba.fingerprint.data.remote.service;
 
+import com.ba.fingerprint.data.AppConstants;
 import com.ba.fingerprint.data.remote.RetrofitModule;
 import com.ba.fingerprint.data.remote.network.Info;
 import com.ba.fingerprint.model.User;
+import com.ba.fingerprint.model.remote.AttendenceInfoResponseBody;
+import com.ba.fingerprint.model.remote.Token;
+import com.ba.fingerprint.model.remote.TrackBean;
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.core.Observable;
 import retrofit2.Response;
@@ -23,4 +27,16 @@ public class InfoService implements Info {
     public Observable<Response<User>> getUserSimple(int userId) {
         return info.getUserSimple(userId);
     }
+
+    @Override
+    public Observable<Response<Token>> getToken(String username, String password, String clientId) {
+        return info.getToken(username,password,clientId);
+    }
+
+    @Override
+    public Observable<Response<AttendenceInfoResponseBody>> getAttendanceInfo(TrackBean trackBean) {
+        return info.getAttendanceInfo(trackBean);
+    }
+
+
 }

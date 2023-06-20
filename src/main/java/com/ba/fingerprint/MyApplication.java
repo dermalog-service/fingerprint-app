@@ -7,7 +7,7 @@ import com.ba.fingerprint.utils.PageLoader;
 import com.ba.fingerprint.utils.lacalization.AppLanguage;
 import com.ba.fingerprint.utils.logger.MyLogger;
 import com.ba.fingerprint.utils.system.SystemInfo;
-import com.ba.fingerprint.viewmodel.HomeViewModel;
+import com.ba.fingerprint.controller.RemoteDataHelper;
 import javafx.geometry.Rectangle2D;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
@@ -69,8 +69,8 @@ public class MyApplication extends javafx.application.Application {
     }
 
     private static void testApi() {
-        HomeViewModel homeViewModel = new HomeViewModel();
-        homeViewModel.fetchUserData(1, new FetchDataStatus<User>() {
+        RemoteDataHelper remoteDataHelper = new RemoteDataHelper();
+        remoteDataHelper.fetchUserData(1, new FetchDataStatus<User>() {
             @Override
             public void loading(User data) {
                 MyLogger.writeLog(MyApplication.class, "loading==> " + data);
