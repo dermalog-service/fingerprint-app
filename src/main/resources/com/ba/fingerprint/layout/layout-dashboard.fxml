@@ -490,7 +490,7 @@
                   </FlowPane>
                   <StackPane prefHeight="20.0" prefWidth="200.0">
                      <children>
-                        <Label text="IMAGE CAPTURE" StackPane.alignment="TOP_CENTER">
+                        <Label text="IMAGE &amp; SIGNATURE CAPTURE" StackPane.alignment="TOP_CENTER">
                            <font>
                               <Font name="System Bold" size="16.0" />
                            </font>
@@ -519,9 +519,14 @@
                               <Insets />
                            </StackPane.margin>
                         </VBox>
+                        <Button mnemonicParsing="false" prefWidth="100.0" text="Submit" StackPane.alignment="BASELINE_RIGHT">
+                           <font>
+                              <Font name="System Bold" size="18.0" />
+                           </font>
+                        </Button>
                      </children>
                   </StackPane>
-                  <FlowPane fx:id="imageCapturePane" alignment="TOP_CENTER" prefHeight="200.0" prefWidth="200.0" visible="false">
+                  <FlowPane fx:id="imageCapturePane" alignment="TOP_CENTER" prefHeight="200.0" prefWidth="200.0">
                      <children>
                         <VBox prefHeight="200.0" prefWidth="500.0" style="-fx-border-color: D8C4B6;">
                            <children>
@@ -593,6 +598,52 @@
                                     </ImageView>
                                     <Label fx:id="lblErrorWebCam" text="Camera not found" textFill="#cd1818" visible="false" />
                                     <ProgressIndicator fx:id="webcamProgressIndecator" maxHeight="80.0" maxWidth="80.0" prefHeight="80.0" prefWidth="80.0" visible="false" />
+                                 </children>
+                                 <VBox.margin>
+                                    <Insets top="8.0" />
+                                 </VBox.margin>
+                              </StackPane>
+                           </children>
+                        </VBox>
+                        <VBox layoutX="794.0" layoutY="10.0" prefHeight="200.0" prefWidth="500.0" style="-fx-border-color: D8C4B6;">
+                           <children>
+                              <StackPane prefHeight="50.0" prefWidth="200.0">
+                                 <children>
+                                    <Label text="SINGNATURE">
+                                       <font>
+                                          <Font name="System Bold" size="14.0" />
+                                       </font>
+                                       <padding>
+                                          <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                       </padding>
+                                    </Label>
+                                    <Button fx:id="btnSingnatureReset" disable="true" mnemonicParsing="false" text="Reset" StackPane.alignment="CENTER_RIGHT">
+                                       <StackPane.margin>
+                                          <Insets right="5.0" />
+                                       </StackPane.margin>
+                                    </Button>
+                                    <Button fx:id="btnSignatureCapture" disable="true" mnemonicParsing="false" text="Capture" StackPane.alignment="CENTER_RIGHT">
+                                       <StackPane.margin>
+                                          <Insets right="60.0" />
+                                       </StackPane.margin>
+                                    </Button>
+                                 </children>
+                              </StackPane>
+                              <StackPane prefHeight="150.0" prefWidth="200.0">
+                                 <children>
+                                    <ImageView fx:id="imgSignature" fitHeight="200.0" fitWidth="378.0" pickOnBounds="true" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../drawable/default_preview.bmp" />
+                                       </image>
+                                       <viewport>
+                                          <Rectangle2D />
+                                       </viewport>
+                                       <StackPane.margin>
+                                          <Insets bottom="8.0" />
+                                       </StackPane.margin>
+                                    </ImageView>
+                                    <Label fx:id="lblErrorSignature" text="Camera not found" textFill="#cd1818" visible="false" />
+                                    <ProgressIndicator fx:id="webcamProgressIndecator1" maxHeight="80.0" maxWidth="80.0" prefHeight="80.0" prefWidth="80.0" visible="false" />
                                  </children>
                                  <VBox.margin>
                                     <Insets top="8.0" />

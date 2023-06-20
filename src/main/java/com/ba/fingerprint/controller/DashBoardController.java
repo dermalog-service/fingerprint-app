@@ -173,6 +173,18 @@ public class DashBoardController implements Initializable {
     private ProgressIndicator progressIndicator;
 
     @FXML
+    private Button btnSingnatureReset;
+
+    @FXML
+    private Button btnSignatureCapture;
+
+    @FXML
+    private ImageView imgSignature;
+
+    @FXML
+    private Label lblErrorSignature;
+
+    @FXML
     private FlowPane imageCapturePane;
 
     private Observable<Object> rightHandCapture;
