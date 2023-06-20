@@ -253,9 +253,10 @@ public class DashBoardController implements Initializable {
         btnCheck.setOnAction(this::onClickCheckBtn);
 
         btnImgCapture.setOnAction(this::onClickImageCapture);
-        imageReset.setOnAction(this::onClickImageReset);
+        imageReset.setOnAction(this::resetBtn);
 
-        btnSignatureCapture.setOnAction(this::signatureCapture);
+        btnSignatureCapture.setOnAction(this::fingerCapture);
+        btnSingnatureReset.setOnAction(this::resetBtn);
 
 
         btnSubmit.setOnAction(event -> {
@@ -310,6 +311,16 @@ public class DashBoardController implements Initializable {
 
         if (ID.equals(lrThumbReset.getId())) {
             lrThumbResetTask();
+            return;
+        }
+
+        if (ID.equals(imageReset.getId())) {
+            webcamReset();
+            return;
+        }
+
+        if (ID.equals(btnSingnatureReset.getId())) {
+            singnatureResetTask();
             return;
         }
     }
@@ -373,6 +384,16 @@ public class DashBoardController implements Initializable {
         MyLogger.writeLog(DashBoardController.class, "LEFT RIGHT THUMB RESET TASK SUCCESS");
     }
 
+    private void singnatureResetTask() {
+        enableSignatureCaptureButton();
+        disableSingnatureResetButton();
+        ImageSaver.deleteFiles(FileConstant.SINGNATUE_IMAGE_FINAL_PATH);
+        ImageSaver.deleteFiles(FileConstant.SIGNATURE_IMAGE_PREVIEW_PATH);
+        updateCaptureStatus(lblSignatueCaptueStatus, NONE, null);
+        updatePeviewImage(imgSignature, null);
+        MyLogger.writeLog(DashBoardController.class, "SINGNATURE RESET TASK SUCCESS");
+    }
+
 
     private void checkFingerprintStatus() {
         try {
@@ -415,9 +436,14 @@ public class DashBoardController implements Initializable {
             return;
         }
 
+        if (ID.equals(btnSignatureCapture.getId())) {
+            signatureCapture();
+            return;
+        }
+
     }
 
-    private void signatureCapture(ActionEvent actionEvent) {
+    private void signatureCapture() {
         MyLogger.writeLog(DashBoardController.class, "CLICK ON SINGNATURE CAPTURE BUTTON");
         if (fingerDeviceStatus.getIsBusy()) {
             MyLogger.writeLog(DashBoardController.class, fingerDeviceStatus.getCause());
@@ -426,6 +452,7 @@ public class DashBoardController implements Initializable {
         }
         subscribeAsSignature();
     }
+
 
     private void subscribeAsRightHandCapture() {
         rightHandCapture.subscribeOn(Schedulers.io())
@@ -482,7 +509,7 @@ public class DashBoardController implements Initializable {
 
                     @Override
                     public void onError(@NonNull Throwable e) {
-                        MyLogger.writeLog(DashBoardController.class, "RIGHT HAND FINGER CAPTURE FAILURE");
+                        MyLogger.writeLog(DashBoardController.class, "LEFT HAND FINGER CAPTURE FAILURE");
                         compositeDisposable.clear();
                         enableLHCaptureButton();
                         errorTask(e);
@@ -878,7 +905,7 @@ public class DashBoardController implements Initializable {
 
 
     //image capture task start ...
-    private void onClickImageReset(ActionEvent actionEvent) {
+    private void webcamReset() {
         imageReset.setDisable(true);
         ImageSaver.deleteFiles(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
         initializeWebCam();
