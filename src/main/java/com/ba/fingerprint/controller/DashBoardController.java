@@ -262,10 +262,11 @@ public class DashBoardController implements Initializable {
         btnSubmit.setOnAction(event -> {
             controllerHelper.showProgress();
             controllerHelper.simulateLongRunningTask(() -> {
-                controllerHelper.hideImageCaptureContainer(imageCapturePane);
                 rhResetTask();
                 lhResetTask();
                 lrThumbResetTask();
+                singnatureResetTask();
+                webcamReset();
                 controllerHelper.hideProgress();
                 controllerHelper.dialogShow("Task has been completed..");
             }, 3000);
@@ -390,7 +391,7 @@ public class DashBoardController implements Initializable {
         ImageSaver.deleteFiles(FileConstant.SINGNATUE_IMAGE_FINAL_PATH);
         ImageSaver.deleteFiles(FileConstant.SIGNATURE_IMAGE_PREVIEW_PATH);
         updateCaptureStatus(lblSignatueCaptueStatus, NONE, null);
-        updatePeviewImage(imgSignature, null);
+        updatePeviewImage(imgSignature, null,true);
         MyLogger.writeLog(DashBoardController.class, "SINGNATURE RESET TASK SUCCESS");
     }
 
@@ -817,6 +818,23 @@ public class DashBoardController implements Initializable {
             String imgPath;
             if (imgFile == null) {
                 imgPath = ViewUtils.getResourceFromDrawable("default_finger.bmp").toString();
+            } else {
+                imgPath = imgFile.toURI().toString();
+            }
+            Image img = new Image(imgPath);
+            imageView.setImage(img);
+        });
+    }
+
+    private void updatePeviewImage(ImageView imageView, File imgFile,boolean isPriview) {
+        Platform.runLater(() -> {
+            String imgPath;
+            if (imgFile == null) {
+                if(isPriview){
+                    imgPath = ViewUtils.getResourceFromDrawable("default_preview.bmp").toString();
+                }else {
+                    imgPath = ViewUtils.getResourceFromDrawable("default_finger.bmp").toString();
+                }
             } else {
                 imgPath = imgFile.toURI().toString();
             }
