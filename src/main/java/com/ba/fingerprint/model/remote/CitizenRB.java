@@ -9,7 +9,7 @@ import java.io.Serializable;
 @Data
 public class CitizenRB implements Serializable {
     @SerializedName("citizen_id")
-    private int citizenId;
+    private Integer citizenId;
     @SerializedName("attandance_photo")
     private String attandancePhoto;
     @SerializedName("attandance_signature")

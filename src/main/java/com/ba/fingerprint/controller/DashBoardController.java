@@ -293,7 +293,8 @@ public class DashBoardController implements Initializable {
                     return;
                 }
                 MyLogger.writeLog(this.getClass(), "initComboBox :" + "Selected citizen :: " + newValue.getName());
-
+                controllerHelper.setSelectedTrackNo(newValue.getTrackingNo());
+                controllerHelper.setCitizenId(newValue.getCitizenId());
                 initView();
                 initServerImage(newValue);
                 initNIDLabel(newValue);
@@ -304,7 +305,7 @@ public class DashBoardController implements Initializable {
     private void initNIDLabel(Citizen citizen) {
         String identificationType = Optional.ofNullable(citizen.getIdentificationType()).orElse("").toUpperCase();
         String identityNumber = Optional.ofNullable(citizen.getIdentityNumber()).orElse("");
-        updateLabelText(lblNIDNo,INFO,identificationType+": "+identityNumber);
+        updateLabelText(lblNIDNo, INFO, identificationType + ": " + identityNumber);
     }
 
     private void initServerImage(Citizen newValue) {
@@ -318,7 +319,7 @@ public class DashBoardController implements Initializable {
         imgServer.setImage(new Image(byteArrayInputStream));
     }
 
-    private void resetServerImage(){
+    private void resetServerImage() {
         updatePeviewImage(imgServer, null, true);
         lblErrorServerImage.setVisible(false);
     }
@@ -363,11 +364,17 @@ public class DashBoardController implements Initializable {
 
 
         btnSubmit.setOnAction(event -> {
-
+            AttendanceInfoRB attendanceInfoRB = controllerHelper.readyAttendInfoRBBean();
+            if (!controllerHelper.isValidAttendanceRBData()) {
+                controllerHelper.dialogShow("Required data not found for submit.", Alert.AlertType.ERROR);
+                return;
+            }
+            observeAttendanceSenderResponse(attendanceInfoRB);
         });
 
     }
 
+    //API CALL
     private void observeAttendanceInfo(String trackNo) {
         TrackBean trackBean = new TrackBean();
         trackBean.setTrackingNo(trackNo);
@@ -416,7 +423,46 @@ public class DashBoardController implements Initializable {
         });
     }
 
+    //API CALL
+    private void observeAttendanceSenderResponse(AttendanceInfoRB attendanceInfoRB) {
+
+        dataHelper.sendAttendanceInfo(attendanceInfoRB, new FetchDataStatus<SimpleResponse>() {
+            @Override
+            public void loading(SimpleResponse data) {
+                controllerHelper.showProgress();
+            }
+
+            @Override
+            public void success(SimpleResponse data) {
+                controllerHelper.hideProgress();
+                Object status = data.getStatus();
+                if (Objects.isNull(status)) {
+                    error("Fail to send attendance info.", null);
+                    return;
+                }
+
+                if (!Objects.equals(status, "success")) {
+                    error("Fail to send attendance info.", null);
+                    return;
+                }
+
+                controllerHelper.dialogShow("Attendance info successfully submitted.");
+                viewResetTask();
+                inputId.setText("");
+            }
+
+            @Override
+            public void error(String msg, SimpleResponse data) {
+                controllerHelper.hideProgress();
+                controllerHelper.dialogShow(msg, Alert.AlertType.ERROR);
+            }
+        });
+
+    }
+
     private void viewResetTask() {
+        controllerHelper.setSelectedTrackNo(null);
+        controllerHelper.setCitizenId(null);
         resetServerImage();
         singnatureResetTask();
         btnImgCapture.setDisable(true);
@@ -427,9 +473,8 @@ public class DashBoardController implements Initializable {
         disableRHCaptureButton();
         disableLRThumbCaptureButton();
         disableSignatureCaptureButton();
-        updateLabelText(lblNIDNo,NONE,"");
+        updateLabelText(lblNIDNo, NONE, "");
     }
-
 
 
     private void initComboData(List<Citizen> citizenList) {
@@ -532,7 +577,7 @@ public class DashBoardController implements Initializable {
         ImageSaver.deleteFiles(FileConstant.RIGHT_HAND_FINAL_PATH);
         ImageSaver.deleteFiles(FileConstant.RIGHT_HAND_PREVIEW_PATH);
         updateLabelText(lblRHCaptureStatus, NONE, null);
-        updatePeviewImage(rhPreviewImg, null,true);
+        updatePeviewImage(rhPreviewImg, null, true);
         updateRHFingerImages(new ArrayList<>());
         MyLogger.writeLog(DashBoardController.class, "RIGHT HAND RESET TASK SUCCESS");
     }
@@ -543,7 +588,7 @@ public class DashBoardController implements Initializable {
         ImageSaver.deleteFiles(FileConstant.LEFT_HAND_FINAL_PATH);
         ImageSaver.deleteFiles(FileConstant.LEFT_HAND_PREVIEW_PATH);
         updateLabelText(lblLHCaptureStatus, NONE, null);
-        updatePeviewImage(lhPreviewImg, null,true);
+        updatePeviewImage(lhPreviewImg, null, true);
         updateLHFingerImages(new ArrayList<>());
         MyLogger.writeLog(DashBoardController.class, "LEFT HAND RESET TASK SUCCESS");
     }
@@ -554,12 +599,13 @@ public class DashBoardController implements Initializable {
         ImageSaver.deleteFiles(FileConstant.LEFT_RIGHT_THUMB_FINAL_PATH);
         ImageSaver.deleteFiles(FileConstant.LEFT_RIGHT_THUMB_PREVIEW_PATH);
         updateLabelText(lblLRThumbCuptureStatus, NONE, null);
-        updatePeviewImage(lrThumbPreviewImg, null,true);
+        updatePeviewImage(lrThumbPreviewImg, null, true);
         updateLRThumbFingerImages(new ArrayList<>());
         MyLogger.writeLog(DashBoardController.class, "LEFT RIGHT THUMB RESET TASK SUCCESS");
     }
 
     private void singnatureResetTask() {
+        controllerHelper.setAttandanceSignature(null);
         enableSignatureCaptureButton();
         disableSingnatureResetButton();
         ImageSaver.deleteFiles(FileConstant.SINGNATUE_IMAGE_FINAL_PATH);
@@ -922,6 +968,8 @@ public class DashBoardController implements Initializable {
                     MyLogger.writeLog(DashBoardController.class, "onCompleted....");
                     updatePeviewImage(imgSignature, image);
                     updateLabelText(lblSignatueCaptueStatus, SUCCESS, "Signature successfully captured...");
+                    final String base64String = FileUtils.fileToBase64String(image);
+                    controllerHelper.setAttandanceSignature(base64String);
                 }
 
                 @Override
@@ -1098,6 +1146,7 @@ public class DashBoardController implements Initializable {
 
     //image capture task start ...
     private void webcamReset() {
+        controllerHelper.setAttandancePhoto(null);
         imageReset.setDisable(true);
         ImageSaver.deleteFiles(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
         initializeWebCam();
@@ -1105,7 +1154,7 @@ public class DashBoardController implements Initializable {
     }
 
     private void onClickImageCapture(ActionEvent actionEvent) {
-        captureImage();
+        captureWebcamImage();
     }
 
 
@@ -1151,7 +1200,7 @@ public class DashBoardController implements Initializable {
         //  btnCamreaStart.setDisable(true);
     }
 
-    private void captureImage() {
+    private void captureWebcamImage() {
         btnImgCapture.setDisable(true);
         BufferedImage image = webcam.getImage();
         if (image == null) {
@@ -1162,8 +1211,10 @@ public class DashBoardController implements Initializable {
         String path = ImageSaver.gePath(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
         File file = new File(path + "/face.png");
         WebcamUtils.capture(webcam, file);
-        MyLogger.writeLog(this.getClass(), "Capture Image path :: " + file.getAbsolutePath());
+        MyLogger.writeLog(this.getClass(), "webcam-capture Image path :: " + file.getAbsolutePath());
         imageReset.setDisable(false);
+        final String base64String = FileUtils.fileToBase64String(file);
+        controllerHelper.setAttandancePhoto(base64String);
         MyLogger.writeLog(this.getClass(), "Image capture successfull..");
     }
 

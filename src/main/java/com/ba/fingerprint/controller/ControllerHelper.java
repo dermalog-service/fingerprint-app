@@ -1,6 +1,9 @@
 package com.ba.fingerprint.controller;
 
+import com.ba.fingerprint.model.remote.AttendanceInfoRB;
+import com.ba.fingerprint.model.remote.CitizenRB;
 import com.ba.fingerprint.utils.ViewUtils;
+import com.ba.fingerprint.utils.logger.MyLogger;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
@@ -8,17 +11,25 @@ import javafx.scene.control.ProgressIndicator;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Paint;
+import lombok.Data;
 
 import java.io.File;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
-import static com.ba.fingerprint.data.AppConstants.versionText;
+import static com.ba.fingerprint.base.AppConstants.versionText;
 
+@Data
 public class ControllerHelper {
     private ProgressIndicator progressIndicator;
     private VBox mainContentPane;
+
+    private String selectedTrackNo;
+
+    private AttendanceInfoRB attendanceInfoRB;
+
+    private String attandancePhoto;
+    private String attandanceSignature;
+    private Integer citizenId;
 
     public ControllerHelper(ProgressIndicator progressIndicator, VBox mainContentPane) {
         this.progressIndicator = progressIndicator;
@@ -102,17 +113,69 @@ public class ControllerHelper {
         thread.start();
     }
 
-    public void visibleImageCaptureContainer(FlowPane imageCapturePane){
-        Platform.runLater(()->{
+    public void visibleImageCaptureContainer(FlowPane imageCapturePane) {
+        Platform.runLater(() -> {
             imageCapturePane.setVisible(true);
         });
     }
 
 
-    public void hideImageCaptureContainer(FlowPane imageCapturePane){
-        Platform.runLater(()->{
+    public void hideImageCaptureContainer(FlowPane imageCapturePane) {
+        Platform.runLater(() -> {
             imageCapturePane.setVisible(false);
         });
+    }
+
+    private void resetAttendanceInfoRB() {
+        this.attendanceInfoRB = null;
+    }
+
+    public AttendanceInfoRB readyAttendInfoRBBean() {
+        AttendanceInfoRB successfullyDataMatched = AttendanceInfoRB.builder()
+                .status(1)
+                .message("successfully data matched")
+                .trackingNo(selectedTrackNo)
+                .isMatched(true)
+                .citizenRBList(Arrays.asList(
+                        CitizenRB.builder()
+                                .citizenId(citizenId)
+                                .attandancePhoto(attandancePhoto)
+                                .attandanceSignature(attandanceSignature)
+                                .build()
+                ))
+                .build();
+        setAttendanceInfoRB(successfullyDataMatched);
+        return this.attendanceInfoRB;
+    }
+
+    public boolean isValidAttendanceRBData() {
+        AttendanceInfoRB attendanceInfoRB1 = getAttendanceInfoRB();
+        String trackingNo = attendanceInfoRB1.getTrackingNo();
+        if (Objects.isNull(trackingNo)) {
+            MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"Track number not found.");
+            return false;
+        }
+        List<CitizenRB> citizenRBList = attendanceInfoRB1.getCitizenRBList();
+        if (Objects.isNull(citizenRBList) || citizenRBList.isEmpty()) {
+            MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"CitizenRB bean not found.");
+            return false;
+        }
+        CitizenRB citizenRB = citizenRBList.get(0);
+        if (Objects.isNull(citizenRB.getCitizenId())) {
+            MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"CitizenID not found.");
+            return false;
+        }
+
+        if (Objects.isNull(citizenRB.getAttandancePhoto())) {
+            MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"Attendance photo not found.");
+            return false;
+        }
+
+        if (Objects.isNull(citizenRB.getAttandanceSignature())) {
+            MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"AttandanceSignature not found.");
+            return false;
+        }
+        return true;
     }
 
 

@@ -1,4 +1,4 @@
-package com.ba.fingerprint.data;
+package com.ba.fingerprint.base;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
@@ -15,6 +15,8 @@ public class AppConstants {
     public static final String USER_NAME = "rajuk_attendance_collection";
     public static final String PASSWORD = "#at@rajuk@collection#";
     public static final String CLIENT_ID = "attendence_collection";
+
+    public static final String BASE64_DATA_TAG = "data:image/bmp;base64,";
 
     //for blow 400 retrofit will throw Exception so using an unused code
     public static final int ERROR_CODE = 419;

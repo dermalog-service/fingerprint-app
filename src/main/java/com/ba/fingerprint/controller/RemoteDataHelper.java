@@ -1,7 +1,7 @@
 package com.ba.fingerprint.controller;
 
 import com.ba.fingerprint.callback.FetchDataStatus;
-import com.ba.fingerprint.data.AppConstants;
+import com.ba.fingerprint.base.AppConstants;
 import com.ba.fingerprint.data.DataManager;
 import com.ba.fingerprint.data.DataManagerFactory;
 import com.ba.fingerprint.data.remote.networkutil.NetworkErrorHandler;
@@ -16,6 +16,7 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.functions.Consumer;
 import io.reactivex.rxjava3.functions.Function;
+import okhttp3.ResponseBody;
 import retrofit2.Response;
 
 import java.util.Objects;
@@ -126,7 +127,7 @@ public class RemoteDataHelper {
 
     }
 
-    private Resource<Token> parseTokenData2(Response<Token> userResponse) {
+    private Resource<Token> parseToken(Response<Token> userResponse) {
         try {
             int statusCode = userResponse.code();
             if (statusCode == 200 && userResponse.body() != null) {
@@ -141,7 +142,8 @@ public class RemoteDataHelper {
             }
 
             if (statusCode == AppConstants.ERROR_CODE) {
-                return Resource.error(userResponse.message(), null);
+                ResponseBody responseBody = userResponse.errorBody();
+                return Resource.error(responseBody.string(), null);
             }
             NetworkErrorHandler.logUnsuccessfulResponse(userResponse);
         } catch (Throwable th) {
@@ -192,7 +194,7 @@ public class RemoteDataHelper {
         dataManager.getToken()
                 .doOnSubscribe(s -> callBack.loading(null))
                 .onErrorReturn(throwable -> (Response<Token>) NetworkErrorHandler.handleThrowable(throwable, "Errror"))
-                .map((Function<Response<Token>, Resource<Token>>) userResponse -> parseTokenData2(userResponse))
+                .map((Function<Response<Token>, Resource<Token>>) userResponse -> parseToken(userResponse))
                 .flatMap(new Function<Resource<Token>, ObservableSource<Response<AttendanceInfoResB>>>() {
                     @Override
                     public ObservableSource<Response<AttendanceInfoResB>> apply(Resource<Token> tokenResource) throws Throwable {
@@ -260,7 +262,7 @@ public class RemoteDataHelper {
 
             if (statusCode == AppConstants.ERROR_CODE) {
                 callBack.error(userResponse.errorBody().string(), null);
-                return Resource.error(userResponse.message(), null);
+                return Resource.error(userResponse.errorBody().string(), null);
             }
             NetworkErrorHandler.logUnsuccessfulResponse(userResponse);
         } catch (Throwable th) {
@@ -277,7 +279,7 @@ public class RemoteDataHelper {
         dataManager.getToken()
                 .doOnSubscribe(s -> callBack.loading(null))
                 .onErrorReturn(throwable -> (Response<Token>) NetworkErrorHandler.handleThrowable(throwable, "Errror"))
-                .map((Function<Response<Token>, Resource<Token>>) userResponse -> parseTokenData2(userResponse))
+                .map((Function<Response<Token>, Resource<Token>>) userResponse -> parseToken(userResponse))
                 .flatMap(new Function<Resource<Token>, ObservableSource<Response<SimpleResponse>>>() {
                     @Override
                     public ObservableSource<Response<SimpleResponse>> apply(Resource<Token> tokenResource) throws Throwable {
@@ -345,7 +347,7 @@ public class RemoteDataHelper {
 
             if (statusCode == AppConstants.ERROR_CODE) {
                 callBack.error(userResponse.errorBody().string(), null);
-                return Resource.error(userResponse.message(), null);
+                return Resource.error(userResponse.errorBody().string(), null);
             }
             NetworkErrorHandler.logUnsuccessfulResponse(userResponse);
         } catch (Throwable th) {

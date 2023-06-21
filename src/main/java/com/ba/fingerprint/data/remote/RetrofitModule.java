@@ -1,6 +1,6 @@
 package com.ba.fingerprint.data.remote;
 
-import com.ba.fingerprint.data.AppConstants;
+import com.ba.fingerprint.base.AppConstants;
 import com.ba.fingerprint.utils.logger.MyLogger;
 import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
@@ -13,7 +13,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
-import static com.ba.fingerprint.data.AppConstants.BASE_URL;
+import static com.ba.fingerprint.base.AppConstants.BASE_URL;
 
 public class RetrofitModule {
     private static Retrofit retrofit;

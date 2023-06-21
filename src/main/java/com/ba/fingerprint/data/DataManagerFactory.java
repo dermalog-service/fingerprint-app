@@ -1,5 +1,6 @@
 package com.ba.fingerprint.data;
 
+import com.ba.fingerprint.base.AppConstants;
 import com.ba.fingerprint.data.remote.service.InfoService;
 import com.ba.fingerprint.model.User;
 import com.ba.fingerprint.model.remote.*;

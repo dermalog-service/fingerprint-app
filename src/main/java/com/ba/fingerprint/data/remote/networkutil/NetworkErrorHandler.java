@@ -1,6 +1,6 @@
 package com.ba.fingerprint.data.remote.networkutil;
 
-import com.ba.fingerprint.data.AppConstants;
+import com.ba.fingerprint.base.AppConstants;
 import okhttp3.ResponseBody;
 import retrofit2.Response;
 

@@ -2,6 +2,7 @@ package com.ba.fingerprint.utils;
 
 import com.ba.fingerprint.common.storage.FileConstant;
 import com.ba.fingerprint.common.storage.ImageSaver;
+import com.ba.fingerprint.base.AppConstants;
 import com.ba.fingerprint.exception.WebcamException;
 import com.ba.fingerprint.utils.logger.MyLogger;
 
@@ -28,28 +29,34 @@ public class FileUtils {
         }
     }
 
-    public static String fileToBase64String(File file) throws IOException {
+    public static String fileToBase64String(File file) {
         if (file == null) {
-            throw new FileNotFoundException("File not found");
+            MyLogger.writeLog(FileUtils.class, "fileToBase64String :: null file");
+            return null;
         }
         FileInputStream fileInputStream = null;
         try {
             fileInputStream = new FileInputStream(file);
             byte[] imageData = new byte[(int) file.length()];
             fileInputStream.read(imageData);
-            return Base64.getEncoder().encodeToString(imageData);
+            String base64String = Base64.getEncoder().encodeToString(imageData);
+            return AppConstants.BASE64_DATA_TAG+base64String;
         } catch (IOException e) {
             MyLogger.writeLog(FileUtils.class, e.toString());
             return null;
         } finally {
             if (Objects.nonNull(fileInputStream)) {
-                fileInputStream.close();
+                try {
+                    fileInputStream.close();
+                } catch (IOException e) {
+                    MyLogger.writeLog(FileUtils.class, "fileToBase64String :: fileInputStream.close() :: " + e.getMessage());
+                }
             }
         }
     }
 
-    public static ByteArrayInputStream convertBase64Image(String base64Data){
-        if(Objects.isNull(base64Data) || base64Data.isEmpty()){
+    public static ByteArrayInputStream convertBase64Image(String base64Data) {
+        if (Objects.isNull(base64Data) || base64Data.isEmpty()) {
             return null;
         }
         String[] parts = base64Data.split(",");
