@@ -210,6 +210,7 @@ public class DashBoardController implements Initializable {
     private Observable<Object> leftHandCapture;
     private Observable<Object> leftRightThumbCapture;
     private Observable<Object> signatureCapture;
+    private boolean webcamCaptureBtnFlag;
 
     private Webcam webcam;
     private boolean stopCamera = true;
@@ -295,6 +296,7 @@ public class DashBoardController implements Initializable {
                 MyLogger.writeLog(this.getClass(), "initComboBox :" + "Selected citizen :: " + newValue.getName());
                 controllerHelper.setSelectedTrackNo(newValue.getTrackingNo());
                 controllerHelper.setCitizenId(newValue.getCitizenId());
+                webcamCaptureBtnFlag = true;
                 initView();
                 initServerImage(newValue);
                 initNIDLabel(newValue);
@@ -334,7 +336,7 @@ public class DashBoardController implements Initializable {
         lblErrorWebCam.textProperty().bind(webcamErrorMessage);
         webcamProgressIndecator.visibleProperty().bind(isVisibleWebcamProgressIndicator);
         isVisibleWebcamProgressIndicator.addListener(((observable, oldValue, newValue) -> {
-            if (!newValue) {
+            if (!newValue && webcamCaptureBtnFlag) {
                 btnImgCapture.setDisable(false);
             }
         }));
@@ -448,7 +450,9 @@ public class DashBoardController implements Initializable {
 
                 controllerHelper.dialogShow("Attendance info successfully submitted.");
                 viewResetTask();
+                initComboData(new ArrayList<>());
                 inputId.setText("");
+                webcamCaptureBtnFlag = false;
             }
 
             @Override
@@ -474,6 +478,7 @@ public class DashBoardController implements Initializable {
         disableLRThumbCaptureButton();
         disableSignatureCaptureButton();
         updateLabelText(lblNIDNo, NONE, "");
+        webcamReset();
     }
 
 
