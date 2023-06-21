@@ -226,6 +226,9 @@ public class RemoteDataHelper {
                 .flatMap(new Function<Resource<Token>, ObservableSource<Response<AttendenceInfoResponseBody>>>() {
                     @Override
                     public ObservableSource<Response<AttendenceInfoResponseBody>> apply(Resource<Token> tokenResource) throws Throwable {
+                        if(Objects.isNull(tokenResource)){
+                            throw new TokenNotFoundExecption("Token not found");
+                        }
                         switch (tokenResource.status){
                             case SUCCESS:
                                 Token data = tokenResource.data;
