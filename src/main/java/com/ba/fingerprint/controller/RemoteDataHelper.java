@@ -275,7 +275,7 @@ public class RemoteDataHelper {
 
 
     public void sendAttendanceInfo(AttendanceInfoRB attendanceInfoRB, FetchDataStatus<SimpleResponse> callBack) {
-        writeLog(RemoteDataHelper.class, "\n\n\n\nSTART API CALL\n\n\n\n");
+        writeLog(RemoteDataHelper.class, "\n\n\n\nSTART API CALL-SUBMIT\n\n\n\n");
         dataManager.getToken()
                 .doOnSubscribe(s -> callBack.loading(null))
                 .onErrorReturn(throwable -> (Response<Token>) NetworkErrorHandler.handleThrowable(throwable, "Errror"))
@@ -322,7 +322,7 @@ public class RemoteDataHelper {
 
                     @Override
                     public void onComplete() {
-                        writeLog(RemoteDataHelper.class, "\n\n\n\nEND API CALL\n\n\n\n");
+                        writeLog(RemoteDataHelper.class, "\n\n\n\nEND API CALL-SUBMIT\n\n\n\n");
                         compositeDisposable.clear();
                     }
                 });
