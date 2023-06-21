@@ -8,9 +8,7 @@ import com.ba.fingerprint.data.remote.networkutil.NetworkErrorHandler;
 import com.ba.fingerprint.data.remote.networkutil.Resource;
 import com.ba.fingerprint.exception.TokenNotFoundExecption;
 import com.ba.fingerprint.model.User;
-import com.ba.fingerprint.model.remote.AttendanceInfoResB;
-import com.ba.fingerprint.model.remote.Token;
-import com.ba.fingerprint.model.remote.TrackBean;
+import com.ba.fingerprint.model.remote.*;
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.ObservableSource;
 import io.reactivex.rxjava3.core.Observer;
@@ -189,8 +187,8 @@ public class RemoteDataHelper {
 ////                    compositeDisposable.clear();
 
 
-    public void fetchAttendanceInfo(TrackBean trackBean,FetchDataStatus<AttendanceInfoResB> callBack){
-        writeLog(RemoteDataHelper.class,"\n\n\n\nSTART API CALL\n\n\n\n");
+    public void fetchAttendanceInfo(TrackBean trackBean, FetchDataStatus<AttendanceInfoResB> callBack) {
+        writeLog(RemoteDataHelper.class, "\n\n\n\nSTART API CALL\n\n\n\n");
         dataManager.getToken()
                 .doOnSubscribe(s -> callBack.loading(null))
                 .onErrorReturn(throwable -> (Response<Token>) NetworkErrorHandler.handleThrowable(throwable, "Errror"))
@@ -198,22 +196,25 @@ public class RemoteDataHelper {
                 .flatMap(new Function<Resource<Token>, ObservableSource<Response<AttendanceInfoResB>>>() {
                     @Override
                     public ObservableSource<Response<AttendanceInfoResB>> apply(Resource<Token> tokenResource) throws Throwable {
-                        if(Objects.isNull(tokenResource)){
+                        if (Objects.isNull(tokenResource)) {
                             throw new TokenNotFoundExecption("Token not found");
                         }
-                        switch (tokenResource.status){
+                        switch (tokenResource.status) {
                             case SUCCESS:
                                 Token data = tokenResource.data;
-                                if(Objects.isNull(data) || Objects.isNull(data.getToken())){
+                                if (Objects.isNull(data) || Objects.isNull(data.getToken())) {
                                     throw new TokenNotFoundExecption("Token not found");
                                 }
                                 AppConstants.setToken(data.getToken());
                                 return dataManager.getAttendanceInfo(trackBean);
-                            default: throw new TokenNotFoundExecption("Token not found");
+                            case ERROR:
+                                throw new TokenNotFoundExecption(tokenResource.message);
+                            default:
+                                throw new TokenNotFoundExecption("Token not found");
                         }
                     }
                 })
-                .onErrorReturn(throwable -> (Response<AttendanceInfoResB>) NetworkErrorHandler.handleThrowable(throwable, "Errror occuerd for token...."))
+                .onErrorReturn(throwable -> (Response<AttendanceInfoResB>) NetworkErrorHandler.handleThrowable(throwable, throwable.getMessage()))
                 .map((Function<Response<AttendanceInfoResB>, Object>) userResponse -> parseAttendanceInfoData(userResponse, callBack))
                 .subscribe(new Observer<Object>() {
                     @Override
@@ -228,13 +229,13 @@ public class RemoteDataHelper {
 
                     @Override
                     public void onError(@NonNull Throwable e) {
-                        callBack.error(e.getMessage(),null);
+                        callBack.error(e.getMessage(), null);
                         compositeDisposable.clear();
                     }
 
                     @Override
                     public void onComplete() {
-                        writeLog(RemoteDataHelper.class,"\n\n\n\nEND API CALL\n\n\n\n");
+                        writeLog(RemoteDataHelper.class, "\n\n\n\nEND API CALL\n\n\n\n");
                         compositeDisposable.clear();
                     }
                 });
@@ -242,6 +243,91 @@ public class RemoteDataHelper {
     }
 
     private Resource<AttendanceInfoResB> parseAttendanceInfoData(Response<AttendanceInfoResB> userResponse, FetchDataStatus<AttendanceInfoResB> callBack) {
+        try {
+            int statusCode = userResponse.code();
+            if (statusCode == 200 && userResponse.body() != null) {
+                callBack.success(userResponse.body());
+                return Resource.success(userResponse.body());
+            }
+            if (statusCode == 400) {
+                callBack.error(userResponse.errorBody().string(), null);
+                return Resource.error("data not found", null);
+            }
+            if (statusCode == 500) {
+                callBack.error(userResponse.errorBody().string(), null);
+                return Resource.error("Internal server error", null);
+            }
+
+            if (statusCode == AppConstants.ERROR_CODE) {
+                callBack.error(userResponse.errorBody().string(), null);
+                return Resource.error(userResponse.message(), null);
+            }
+            NetworkErrorHandler.logUnsuccessfulResponse(userResponse);
+        } catch (Throwable th) {
+            System.out.println(this.getClass().getSimpleName() + " :: " + th);
+        }
+        callBack.error("Fail to fetch data", null);
+        return Resource.error("Fail to fetch data", null);
+
+    }
+
+
+    public void sendAttendanceInfo(AttendanceInfoRB attendanceInfoRB, FetchDataStatus<SimpleResponse> callBack) {
+        writeLog(RemoteDataHelper.class, "\n\n\n\nSTART API CALL\n\n\n\n");
+        dataManager.getToken()
+                .doOnSubscribe(s -> callBack.loading(null))
+                .onErrorReturn(throwable -> (Response<Token>) NetworkErrorHandler.handleThrowable(throwable, "Errror"))
+                .map((Function<Response<Token>, Resource<Token>>) userResponse -> parseTokenData2(userResponse))
+                .flatMap(new Function<Resource<Token>, ObservableSource<Response<SimpleResponse>>>() {
+                    @Override
+                    public ObservableSource<Response<SimpleResponse>> apply(Resource<Token> tokenResource) throws Throwable {
+                        if (Objects.isNull(tokenResource)) {
+                            throw new TokenNotFoundExecption("Token not found");
+                        }
+                        switch (tokenResource.status) {
+                            case SUCCESS:
+                                Token data = tokenResource.data;
+                                if (Objects.isNull(data) || Objects.isNull(data.getToken())) {
+                                    throw new TokenNotFoundExecption("Token not found");
+                                }
+                                AppConstants.setToken(data.getToken());
+                                return dataManager.sendAttendanceInfo(attendanceInfoRB);
+                            case ERROR:
+                                throw new TokenNotFoundExecption(tokenResource.message);
+                            default:
+                                throw new TokenNotFoundExecption("Token not found");
+                        }
+                    }
+                })
+                .onErrorReturn(throwable -> (Response<SimpleResponse>) NetworkErrorHandler.handleThrowable(throwable, throwable.getMessage()))
+                .map((Function<Response<SimpleResponse>, Object>) userResponse -> parseSendAttendanceInfoData(userResponse, callBack))
+                .subscribe(new Observer<Object>() {
+                    @Override
+                    public void onSubscribe(@NonNull Disposable d) {
+                        compositeDisposable.add(d);
+                    }
+
+                    @Override
+                    public void onNext(@NonNull Object o) {
+
+                    }
+
+                    @Override
+                    public void onError(@NonNull Throwable e) {
+                        callBack.error(e.getMessage(), null);
+                        compositeDisposable.clear();
+                    }
+
+                    @Override
+                    public void onComplete() {
+                        writeLog(RemoteDataHelper.class, "\n\n\n\nEND API CALL\n\n\n\n");
+                        compositeDisposable.clear();
+                    }
+                });
+
+    }
+
+    private Resource<SimpleResponse> parseSendAttendanceInfoData(Response<SimpleResponse> userResponse, FetchDataStatus<SimpleResponse> callBack) {
         try {
             int statusCode = userResponse.code();
             if (statusCode == 200 && userResponse.body() != null) {
