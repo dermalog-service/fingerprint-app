@@ -7,8 +7,14 @@ import java.io.Serializable;
 
 @Data
 public class Citizen implements Serializable {
+    private String trackingNo;
     @SerializedName("citizen_id")
     private Integer citizenId;
+    private String name;
+    @SerializedName("identification_type")
+    private String identificationType;
+    @SerializedName("identity_number")
+    private String identityNumber;
     @SerializedName("base64_photo")
     private String base64Photo;
     @SerializedName("base64_signature")

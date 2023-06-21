@@ -13,7 +13,7 @@ import static com.ba.fingerprint.common.storage.ImageSaver.DATE_FORMAT;
 import static com.ba.fingerprint.common.storage.ImageSaver.LOG_FORMAT;
 
 public class MyLogger {
-    public static Boolean logEnabled = true;
+    public static Boolean logEnabled = false;
 
     public static void writeLog(Class<?> cls,String data) {
         if(Objects.isNull(logEnabled)){

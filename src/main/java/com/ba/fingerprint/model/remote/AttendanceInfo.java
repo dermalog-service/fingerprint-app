@@ -7,7 +7,7 @@ import java.io.Serializable;
 import java.util.List;
 
 @Data
-public class AttendenceInfo implements Serializable {
+public class AttendanceInfo implements Serializable {
     @SerializedName("tracking_no")
     private String trackingNo;
     @SerializedName("citizenData")

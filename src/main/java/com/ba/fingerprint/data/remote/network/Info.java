@@ -1,9 +1,7 @@
 package com.ba.fingerprint.data.remote.network;
 
 import com.ba.fingerprint.model.User;
-import com.ba.fingerprint.model.remote.AttendenceInfoResponseBody;
-import com.ba.fingerprint.model.remote.TrackBean;
-import com.ba.fingerprint.model.remote.Token;
+import com.ba.fingerprint.model.remote.*;
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.core.Observable;
 import retrofit2.Response;
@@ -24,6 +22,9 @@ public interface Info {
                                           @Field("clientid") String clientId);
 
     @POST("api/get-attandance-info")
-    Observable<Response<AttendenceInfoResponseBody>> getAttendanceInfo(@Body TrackBean trackBean);
+    Observable<Response<AttendanceInfoResB>> getAttendanceInfo(@Body TrackBean trackBean);
 
+
+    @POST("api/get-response-attandance-info")
+    Observable<Response<SimpleResponse>> sendAttendanceInfo(@Body AttendanceInfoRB attendanceInfoRB);
 }

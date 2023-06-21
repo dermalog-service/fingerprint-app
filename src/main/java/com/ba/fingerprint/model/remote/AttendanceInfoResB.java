@@ -6,8 +6,8 @@ import lombok.Data;
 import java.io.Serializable;
 
 @Data
-public class AttendenceInfoResponseBody implements Serializable {
+public class AttendanceInfoResB implements Serializable {
     private String msg;
     @SerializedName("data")
-    private AttendenceInfo attendenceInfo;
+    private AttendanceInfo attendanceInfo;
 }

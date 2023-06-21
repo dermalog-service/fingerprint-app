@@ -1,23 +1,17 @@
-package com.ba.fingerprint.webcam;
+package com.ba.fingerprint.utils;
 
 import com.ba.fingerprint.common.storage.FileConstant;
 import com.ba.fingerprint.common.storage.ImageSaver;
 import com.ba.fingerprint.exception.WebcamException;
 import com.ba.fingerprint.utils.logger.MyLogger;
-import com.github.sarxos.webcam.Webcam;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
+import java.io.*;
 import java.util.Base64;
 import java.util.Objects;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
-public class WebcamUtils {
+public class FileUtils {
 
 
     public static File convertBufferImageToFile(BufferedImage image) {
@@ -34,7 +28,7 @@ public class WebcamUtils {
         }
     }
 
-    public String fileToBase64String(File file) throws IOException {
+    public static String fileToBase64String(File file) throws IOException {
         if (file == null) {
             throw new FileNotFoundException("File not found");
         }
@@ -45,12 +39,24 @@ public class WebcamUtils {
             fileInputStream.read(imageData);
             return Base64.getEncoder().encodeToString(imageData);
         } catch (IOException e) {
-            MyLogger.writeLog(this.getClass(), e.toString());
+            MyLogger.writeLog(FileUtils.class, e.toString());
             return null;
         } finally {
             if (Objects.nonNull(fileInputStream)) {
                 fileInputStream.close();
             }
         }
+    }
+
+    public static ByteArrayInputStream convertBase64Image(String base64Data){
+        if(Objects.isNull(base64Data) || base64Data.isEmpty()){
+            return null;
+        }
+        String[] parts = base64Data.split(",");
+        String imageString = parts[1];
+
+        byte[] imageData = Base64.getDecoder().decode(imageString);
+        ByteArrayInputStream bis = new ByteArrayInputStream(imageData);
+        return bis;
     }
 }

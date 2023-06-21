@@ -12,12 +12,11 @@ import com.ba.fingerprint.interfaces.DermalogRunner;
 import com.ba.fingerprint.interfaces.FingerprintStatus;
 import com.ba.fingerprint.interfaces.SignatureStatus;
 import com.ba.fingerprint.interfaces.SingnatureRunner;
-import com.ba.fingerprint.model.remote.AttendenceInfoResponseBody;
-import com.ba.fingerprint.model.remote.Token;
-import com.ba.fingerprint.model.remote.TrackBean;
+import com.ba.fingerprint.model.remote.*;
 import com.ba.fingerprint.scan.FingerNFIQScanner;
 import com.ba.fingerprint.scan.FingerPrintConnector;
 import com.ba.fingerprint.scan.SignatureTask;
+import com.ba.fingerprint.utils.FileUtils;
 import com.ba.fingerprint.utils.MessageText;
 import com.ba.fingerprint.utils.ViewUtils;
 import com.ba.fingerprint.utils.logger.MyLogger;
@@ -35,6 +34,8 @@ import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import javafx.application.Platform;
 import javafx.beans.property.*;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.concurrent.Task;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.event.ActionEvent;
@@ -52,15 +53,15 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Paint;
+import javafx.util.StringConverter;
 
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.ResourceBundle;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
 
 import static com.ba.fingerprint.base.InfoStatus.*;
 import static com.ba.fingerprint.utils.MessageText.WEB_CAM_NOT_FONUND_MSG;
@@ -196,6 +197,15 @@ public class DashBoardController implements Initializable {
     @FXML
     private FlowPane imageCapturePane;
 
+    @FXML
+    private ComboBox<Citizen> comboCitizen;
+
+    @FXML
+    private Label lblNIDNo;
+
+    @FXML
+    private Label lblErrorServerImage;
+
     private Observable<Object> rightHandCapture;
     private Observable<Object> leftHandCapture;
     private Observable<Object> leftRightThumbCapture;
@@ -222,6 +232,7 @@ public class DashBoardController implements Initializable {
             disposeWebCamCamera();
         });
         initObserver();
+        initComboBox();
 
     }
 
@@ -245,86 +256,79 @@ public class DashBoardController implements Initializable {
         }));
     }
 
-
-    private void initBtnEvent() {
-        rhCapture.setOnAction(this::fingerCapture);
-        rhReset.setOnAction(this::resetBtn);
-
-        lhCapture.setOnAction(this::fingerCapture);
-        lhReset.setOnAction(this::resetBtn);
-
-        lrThumbCapture.setOnAction(this::fingerCapture);
-        lrThumbReset.setOnAction(this::resetBtn);
-
-        btnCheck.setOnAction(this::onClickCheckBtn);
-
-        btnImgCapture.setOnAction(this::onClickImageCapture);
-        imageReset.setOnAction(this::resetBtn);
-
-        btnSignatureCapture.setOnAction(this::fingerCapture);
-        btnSingnatureReset.setOnAction(this::resetBtn);
-
-
-        btnSubmit.setOnAction(event -> {
-//            controllerHelper.showProgress();
-//            controllerHelper.simulateLongRunningTask(() -> {
-//                rhResetTask();
-//                lhResetTask();
-//                lrThumbResetTask();
-//                singnatureResetTask();
-//                webcamReset();
-//                controllerHelper.hideProgress();
-//                controllerHelper.dialogShow("Task has been completed..");
-//            }, 3000);
-//
-//            dataHelper.fetchToken(new FetchDataStatus<Token>() {
-//                @Override
-//                public void loading(Token data) {
-//                    controllerHelper.showProgress();
-//                }
-//
-//                @Override
-//                public void success(Token data) {
-//                    controllerHelper.hideProgress();
-//                    MyLogger.writeLog(this.getClass(),data.toString());
-//                }
-//
-//                @Override
-//                public void error(String msg, Token data) {
-//                    controllerHelper.hideProgress();
-//                }
-//            });
-            TrackBean trackBean = new TrackBean();
-            trackBean.setTrackingNo("RT191600E7");
-            dataHelper.flatMapExecution(trackBean, new FetchDataStatus<AttendenceInfoResponseBody>() {
-                @Override
-                public void loading(AttendenceInfoResponseBody data) {
-                    controllerHelper.showProgress();
+    private void initComboBox() {
+        comboCitizen.setCellFactory(param -> new ListCell<Citizen>() {
+            @Override
+            protected void updateItem(Citizen citizen, boolean empty) {
+                super.updateItem(citizen, empty);
+                if (empty || citizen == null) {
+                    setText(null);
+                } else {
+                    setText(citizen.getName());
                 }
-
-                @Override
-                public void success(AttendenceInfoResponseBody data) {
-                    controllerHelper.hideProgress();
-                    System.out.println(data);
-                }
-
-                @Override
-                public void error(String msg, AttendenceInfoResponseBody data) {
-                    controllerHelper.hideProgress();
-                    System.out.println("FRAbb ::::::   "+msg);
-                }
-            });
-
+            }
         });
 
+        comboCitizen.setConverter(new StringConverter<Citizen>() {
+            @Override
+            public String toString(Citizen citizen) {
+                if (citizen == null) {
+                    return null;
+                } else {
+                    return citizen.getName();
+                }
+            }
+
+            @Override
+            public Citizen fromString(String string) {
+                return null;
+            }
+        });
+
+        comboCitizen.valueProperty().addListener(new ChangeListener<Citizen>() {
+            @Override
+            public void changed(ObservableValue<? extends Citizen> observable, Citizen oldValue, Citizen newValue) {
+                if (Objects.isNull(newValue)) {
+                    MyLogger.writeLog(this.getClass(), "initComboBox :" + "Selected citizen :: " + newValue);
+                    return;
+                }
+                MyLogger.writeLog(this.getClass(), "initComboBox :" + "Selected citizen :: " + newValue.getName());
+
+                initView();
+                initServerImage(newValue);
+                initNIDLabel(newValue);
+            }
+        });
     }
 
+    private void initNIDLabel(Citizen citizen) {
+        String identificationType = Optional.ofNullable(citizen.getIdentificationType()).orElse("").toUpperCase();
+        String identityNumber = Optional.ofNullable(citizen.getIdentityNumber()).orElse("");
+        updateLabelText(lblNIDNo,INFO,identificationType+": "+identityNumber);
+    }
 
-    private void onClickCheckBtn(ActionEvent actionEvent) {
-        if (inputId.getText().trim().isEmpty()) {
-            controllerHelper.dialogShow("Please insert xxx ID", Alert.AlertType.ERROR);
+    private void initServerImage(Citizen newValue) {
+        String base64Photo = newValue.getBase64Photo();
+        if (Objects.isNull(base64Photo) || base64Photo.isEmpty()) {
+            updatePeviewImage(imgServer, null, true);
+            lblErrorServerImage.setVisible(true);
             return;
         }
+        ByteArrayInputStream byteArrayInputStream = FileUtils.convertBase64Image(base64Photo);
+        imgServer.setImage(new Image(byteArrayInputStream));
+    }
+
+    private void resetServerImage(){
+        updatePeviewImage(imgServer, null, true);
+        lblErrorServerImage.setVisible(false);
+    }
+
+    private void initView() {
+        enableSignatureCaptureButton();
+        enableLHCaptureButton();
+        enableRHCaptureButton();
+        enableLRThumbCaptureButton();
+
         lblErrorWebCam.visibleProperty().bind(isVisibleWebcamErrorLbl);
         lblErrorWebCam.textProperty().bind(webcamErrorMessage);
         webcamProgressIndecator.visibleProperty().bind(isVisibleWebcamProgressIndicator);
@@ -333,9 +337,134 @@ public class DashBoardController implements Initializable {
                 btnImgCapture.setDisable(false);
             }
         }));
-        imgServer.setImage(new Image(ViewUtils.getResourceFromDrawable("dark.png").toString()));
+
         controllerHelper.visibleImageCaptureContainer(imageCapturePane);
         initializeWebCam();
+    }
+
+
+    private void initBtnEvent() {
+        rhCapture.setOnAction(this::fingerAndSignatureCapture);
+        rhReset.setOnAction(this::resetBtn);
+
+        lhCapture.setOnAction(this::fingerAndSignatureCapture);
+        lhReset.setOnAction(this::resetBtn);
+
+        lrThumbCapture.setOnAction(this::fingerAndSignatureCapture);
+        lrThumbReset.setOnAction(this::resetBtn);
+
+        btnCheck.setOnAction(this::onClickCheckBtn);
+
+        btnImgCapture.setOnAction(this::onClickImageCapture);
+        imageReset.setOnAction(this::resetBtn);
+
+        btnSignatureCapture.setOnAction(this::fingerAndSignatureCapture);
+        btnSingnatureReset.setOnAction(this::resetBtn);
+
+
+        btnSubmit.setOnAction(event -> {
+
+        });
+
+    }
+
+    private void observeAttendanceInfo(String trackNo) {
+        TrackBean trackBean = new TrackBean();
+        trackBean.setTrackingNo(trackNo);
+        dataHelper.fetchAttendanceInfo(trackBean, new FetchDataStatus<AttendanceInfoResB>() {
+            @Override
+            public void loading(AttendanceInfoResB data) {
+                controllerHelper.showProgress();
+            }
+
+            @Override
+            public void success(AttendanceInfoResB data) {
+                controllerHelper.hideProgress();
+
+                if (Objects.isNull(data)) {
+                    return;
+                }
+                AttendanceInfo attendanceInfo = data.getAttendanceInfo();
+                if (Objects.isNull(attendanceInfo)) {
+                    return;
+                }
+
+                List<Citizen> citizenList = attendanceInfo.getCitizenList();
+                if (Objects.isNull(citizenList) || citizenList.isEmpty()) {
+                    this.error("Data not found", null);
+
+                    return;
+                }
+
+                List<Citizen> modifyCititzenList = citizenList.stream().map(m -> {
+                    m.setTrackingNo(attendanceInfo.getTrackingNo());
+                    return m;
+                }).collect(Collectors.toList());
+
+                initComboData(modifyCititzenList);
+                viewResetTask();
+            }
+
+            @Override
+            public void error(String msg, AttendanceInfoResB data) {
+                controllerHelper.hideProgress();
+                initComboData(new ArrayList<>());
+                controllerHelper.dialogShow(msg, Alert.AlertType.ERROR);
+                viewResetTask();
+                inputId.setText("");
+            }
+        });
+    }
+
+    private void viewResetTask() {
+        resetServerImage();
+        singnatureResetTask();
+        btnImgCapture.setDisable(true);
+        rhResetTask();
+        lhResetTask();
+        lrThumbResetTask();
+        disableLHCaptureButton();
+        disableRHCaptureButton();
+        disableLRThumbCaptureButton();
+        disableSignatureCaptureButton();
+        updateLabelText(lblNIDNo,NONE,"");
+    }
+
+
+
+    private void initComboData(List<Citizen> citizenList) {
+        Platform.runLater(() -> {
+            comboCitizen.getItems().clear();
+            if (citizenList.isEmpty()) {
+                disableComboCitizen();
+                return;
+            }
+            comboCitizen.getItems().addAll(citizenList);
+            enableComboCitizen();
+        });
+    }
+
+    private void enableComboCitizen() {
+        Platform.runLater(() -> {
+            comboCitizen.setDisable(false);
+        });
+    }
+
+    private void disableComboCitizen() {
+        Platform.runLater(() -> {
+            comboCitizen.setDisable(true);
+        });
+    }
+
+
+    private void onClickCheckBtn(ActionEvent actionEvent) {
+        String trackNo = inputId.getText().trim();
+        if (trackNo.isEmpty()) {
+            controllerHelper.dialogShow("Please insert track no", Alert.AlertType.ERROR);
+            return;
+        }
+        observeAttendanceInfo(trackNo);
+
     }
 
     private void resetBtn(ActionEvent actionEvent) {
@@ -402,8 +531,8 @@ public class DashBoardController implements Initializable {
         disableRightHandResetButton();
         ImageSaver.deleteFiles(FileConstant.RIGHT_HAND_FINAL_PATH);
         ImageSaver.deleteFiles(FileConstant.RIGHT_HAND_PREVIEW_PATH);
-        updateCaptureStatus(lblRHCaptureStatus, NONE, null);
-        updatePeviewImage(rhPreviewImg, null);
+        updateLabelText(lblRHCaptureStatus, NONE, null);
+        updatePeviewImage(rhPreviewImg, null,true);
         updateRHFingerImages(new ArrayList<>());
         MyLogger.writeLog(DashBoardController.class, "RIGHT HAND RESET TASK SUCCESS");
     }
@@ -413,8 +542,8 @@ public class DashBoardController implements Initializable {
         disableLeftHandResetButton();
         ImageSaver.deleteFiles(FileConstant.LEFT_HAND_FINAL_PATH);
         ImageSaver.deleteFiles(FileConstant.LEFT_HAND_PREVIEW_PATH);
-        updateCaptureStatus(lblLHCaptureStatus, NONE, null);
-        updatePeviewImage(lhPreviewImg, null);
+        updateLabelText(lblLHCaptureStatus, NONE, null);
+        updatePeviewImage(lhPreviewImg, null,true);
         updateLHFingerImages(new ArrayList<>());
         MyLogger.writeLog(DashBoardController.class, "LEFT HAND RESET TASK SUCCESS");
     }
@@ -424,8 +553,8 @@ public class DashBoardController implements Initializable {
         disableLeftRightThumbResetButton();
         ImageSaver.deleteFiles(FileConstant.LEFT_RIGHT_THUMB_FINAL_PATH);
         ImageSaver.deleteFiles(FileConstant.LEFT_RIGHT_THUMB_PREVIEW_PATH);
-        updateCaptureStatus(lblLRThumbCuptureStatus, NONE, null);
-        updatePeviewImage(lrThumbPreviewImg, null);
+        updateLabelText(lblLRThumbCuptureStatus, NONE, null);
+        updatePeviewImage(lrThumbPreviewImg, null,true);
         updateLRThumbFingerImages(new ArrayList<>());
         MyLogger.writeLog(DashBoardController.class, "LEFT RIGHT THUMB RESET TASK SUCCESS");
     }
@@ -435,8 +564,8 @@ public class DashBoardController implements Initializable {
         disableSingnatureResetButton();
         ImageSaver.deleteFiles(FileConstant.SINGNATUE_IMAGE_FINAL_PATH);
         ImageSaver.deleteFiles(FileConstant.SIGNATURE_IMAGE_PREVIEW_PATH);
-        updateCaptureStatus(lblSignatueCaptueStatus, NONE, null);
-        updatePeviewImage(imgSignature, null,true);
+        updateLabelText(lblSignatueCaptueStatus, NONE, null);
+        updatePeviewImage(imgSignature, null, true);
         MyLogger.writeLog(DashBoardController.class, "SINGNATURE RESET TASK SUCCESS");
     }
 
@@ -454,7 +583,7 @@ public class DashBoardController implements Initializable {
     }
 
 
-    private void fingerCapture(ActionEvent actionEvent) {
+    private void fingerAndSignatureCapture(ActionEvent actionEvent) {
         final Node source = (Node) actionEvent.getSource();
         final String ID = source.getId();
 
@@ -652,7 +781,7 @@ public class DashBoardController implements Initializable {
         }
 
         if (e instanceof SingnatureException) {
-            updateCaptureStatus(lblSignatueCaptueStatus, ERROR, e.getMessage());
+            updateLabelText(lblSignatueCaptueStatus, ERROR, e.getMessage());
             return;
         }
         MyLogger.writeLog(DashBoardController.class, e.toString());
@@ -667,12 +796,12 @@ public class DashBoardController implements Initializable {
                 @Override
                 public void onStart(String message) {
                     initDeviceStatusSuccess();
-                    updateCaptureStatus(lblRHCaptureStatus, INFO, message);
+                    updateLabelText(lblRHCaptureStatus, INFO, message);
                 }
 
                 @Override
                 public void onPreview(File image) {
-                    updateCaptureStatus(lblRHCaptureStatus, INFO, "Please retry...");
+                    updateLabelText(lblRHCaptureStatus, INFO, "Please retry...");
                     updatePeviewImage(rhPreviewImg, image);
                 }
 
@@ -680,7 +809,7 @@ public class DashBoardController implements Initializable {
                 public void onCompleted(List<File> images) {
                     MyLogger.writeLog(DashBoardController.class, "onComplete....");
                     updateRHFingerImages(images);
-                    updateCaptureStatus(lblRHCaptureStatus, SUCCESS, "Fingerprint successfully captured...");
+                    updateLabelText(lblRHCaptureStatus, SUCCESS, "Fingerprint successfully captured...");
                     runner.stopCapture();
                 }
 
@@ -704,12 +833,12 @@ public class DashBoardController implements Initializable {
                 @Override
                 public void onStart(String message) {
                     initDeviceStatusSuccess();
-                    updateCaptureStatus(lblLHCaptureStatus, INFO, message);
+                    updateLabelText(lblLHCaptureStatus, INFO, message);
                 }
 
                 @Override
                 public void onPreview(File image) {
-                    updateCaptureStatus(lblLHCaptureStatus, INFO, "Please retry...");
+                    updateLabelText(lblLHCaptureStatus, INFO, "Please retry...");
                     updatePeviewImage(lhPreviewImg, image);
                 }
 
@@ -717,7 +846,7 @@ public class DashBoardController implements Initializable {
                 public void onCompleted(List<File> images) {
                     MyLogger.writeLog(DashBoardController.class, "onComplete....");
                     updateLHFingerImages(images);
-                    updateCaptureStatus(lblLHCaptureStatus, SUCCESS, "Fingerprint successfully captured...");
+                    updateLabelText(lblLHCaptureStatus, SUCCESS, "Fingerprint successfully captured...");
                     runner.stopCapture();
                 }
 
@@ -741,12 +870,12 @@ public class DashBoardController implements Initializable {
                 @Override
                 public void onStart(String message) {
                     initDeviceStatusSuccess();
-                    updateCaptureStatus(lblLRThumbCuptureStatus, INFO, message);
+                    updateLabelText(lblLRThumbCuptureStatus, INFO, message);
                 }
 
                 @Override
                 public void onPreview(File image) {
-                    updateCaptureStatus(lblLRThumbCuptureStatus, INFO, "Please retry...");
+                    updateLabelText(lblLRThumbCuptureStatus, INFO, "Please retry...");
                     updatePeviewImage(lrThumbPreviewImg, image);
                 }
 
@@ -754,7 +883,7 @@ public class DashBoardController implements Initializable {
                 public void onCompleted(List<File> images) {
                     MyLogger.writeLog(DashBoardController.class, "onComplete....");
                     updateLRThumbFingerImages(images);
-                    updateCaptureStatus(lblLRThumbCuptureStatus, SUCCESS, "Fingerprint successfully captured...");
+                    updateLabelText(lblLRThumbCuptureStatus, SUCCESS, "Fingerprint successfully captured...");
                     runner.stopCapture();
                 }
 
@@ -779,12 +908,12 @@ public class DashBoardController implements Initializable {
                 @Override
                 public void onStart(String message) {
                     initDeviceStatusSuccess();
-                    updateCaptureStatus(lblSignatueCaptueStatus, INFO, message);
+                    updateLabelText(lblSignatueCaptueStatus, INFO, message);
                 }
 
                 @Override
                 public void onPreview(File image) {
-                    updateCaptureStatus(lblSignatueCaptueStatus, INFO, "Singnature capturing...");
+                    updateLabelText(lblSignatueCaptueStatus, INFO, "Singnature capturing...");
                     updatePeviewImage(imgSignature, image);
                 }
 
@@ -792,7 +921,7 @@ public class DashBoardController implements Initializable {
                 public void onCompleted(File image) {
                     MyLogger.writeLog(DashBoardController.class, "onCompleted....");
                     updatePeviewImage(imgSignature, image);
-                    updateCaptureStatus(lblSignatueCaptueStatus, SUCCESS, "Signature successfully captured...");
+                    updateLabelText(lblSignatueCaptueStatus, SUCCESS, "Signature successfully captured...");
                 }
 
                 @Override
@@ -808,7 +937,7 @@ public class DashBoardController implements Initializable {
     }
 
 
-    private void updateCaptureStatus(Label label, InfoStatus infoStatus, String msg) {
+    private void updateLabelText(Label label, InfoStatus infoStatus, String msg) {
         final String message = Optional.ofNullable(msg).orElse("");
         Platform.runLater(() -> {
             switch (infoStatus) {
@@ -871,13 +1000,13 @@ public class DashBoardController implements Initializable {
         });
     }
 
-    private void updatePeviewImage(ImageView imageView, File imgFile,boolean isPriview) {
+    private void updatePeviewImage(ImageView imageView, File imgFile, boolean isPriview) {
         Platform.runLater(() -> {
             String imgPath;
             if (imgFile == null) {
-                if(isPriview){
+                if (isPriview) {
                     imgPath = ViewUtils.getResourceFromDrawable("default_preview.bmp").toString();
-                }else {
+                } else {
                     imgPath = ViewUtils.getResourceFromDrawable("default_finger.bmp").toString();
                 }
             } else {

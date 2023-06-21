@@ -2,9 +2,7 @@ package com.ba.fingerprint.data;
 
 import com.ba.fingerprint.data.remote.service.InfoService;
 import com.ba.fingerprint.model.User;
-import com.ba.fingerprint.model.remote.AttendenceInfoResponseBody;
-import com.ba.fingerprint.model.remote.Token;
-import com.ba.fingerprint.model.remote.TrackBean;
+import com.ba.fingerprint.model.remote.*;
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.core.Observable;
 import retrofit2.Response;
@@ -48,7 +46,12 @@ public class DataManagerFactory implements DataManager{
     }
 
     @Override
-    public Observable<Response<AttendenceInfoResponseBody>> getAttendanceInfo(TrackBean trackBean) {
+    public Observable<Response<AttendanceInfoResB>> getAttendanceInfo(TrackBean trackBean) {
         return infoService.getAttendanceInfo(trackBean);
+    }
+
+    @Override
+    public Observable<Response<SimpleResponse>> sendAttendanceInfo(AttendanceInfoRB attendanceInfoRB) {
+        return infoService.sendAttendanceInfo(attendanceInfoRB);
     }
 }
