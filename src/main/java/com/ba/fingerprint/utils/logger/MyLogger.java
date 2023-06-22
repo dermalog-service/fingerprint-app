@@ -1,6 +1,6 @@
 package com.ba.fingerprint.utils.logger;
 
-import com.ba.fingerprint.common.storage.FileConstant;
+import com.ba.fingerprint.base.FileConstant;
 import com.ba.fingerprint.common.storage.ImageSaver;
 
 import java.io.File;
@@ -28,7 +28,7 @@ public class MyLogger {
 
     private static void writeToFile(Class<?> cls,final String data, String logFolder) {
         FileWriter fw = null;
-        try {//2010-02-22 13:03:41
+        try {
             fw = new FileWriter(new File(ImageSaver.HOME_PATH + "\\" + logFolder + "\\" + "LOG_" + DATE_FORMAT.format(new Date()).substring(0, 10) + ".log"), true);
             fw.write(LOG_FORMAT.format(new Date()) + "        : "+cls.getSimpleName()+"   :" + data + "\r\n"); //appends the string to the file
             fw.close();

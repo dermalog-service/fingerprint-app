@@ -1,4 +1,4 @@
-package com.ba.fingerprint.common.storage;
+package com.ba.fingerprint.base;
 
 public class FileConstant {
     public static final String LEFT_RIGHT_THUMB_FINAL_PATH = "LEFT_RIGHT_THUMB\\FINAL";

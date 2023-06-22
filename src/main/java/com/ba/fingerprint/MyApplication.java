@@ -4,11 +4,13 @@ import com.ba.fingerprint.callback.FetchDataStatus;
 import com.ba.fingerprint.common.storage.ImageSaver;
 import com.ba.fingerprint.model.User;
 import com.ba.fingerprint.utils.PageLoader;
+import com.ba.fingerprint.utils.ViewUtils;
 import com.ba.fingerprint.utils.lacalization.AppLanguage;
 import com.ba.fingerprint.utils.logger.MyLogger;
 import com.ba.fingerprint.utils.system.SystemInfo;
 import com.ba.fingerprint.controller.RemoteDataHelper;
 import javafx.geometry.Rectangle2D;
+import javafx.scene.image.Image;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
@@ -23,14 +25,14 @@ public class MyApplication extends javafx.application.Application {
     @Override
     public void start(Stage stage) throws Exception {
         MyApplication.primaryStage = stage;
-        primaryStage.setTitle("FINGER PRINT APPLICATION");
-
+        primaryStage.setTitle("ATTENDANCE APPLICATION");
+        primaryStage.getIcons().add(new Image(ViewUtils.getResourceFromDrawable("image/logo/logo.png").toString()));
         // viewConfigure(stage);
 
           PageLoader.loadDashboardPage(stage);
 
         //   PageLoader.loadDemoPage(stage);
-      //  webCam(stage);
+
 
     }
 
@@ -55,55 +57,13 @@ public class MyApplication extends javafx.application.Application {
             ImageSaver.initDirectories();
             ImageSaver.flushImageSaver();
         } catch (Exception e) {
-            e.printStackTrace();
+           MyLogger.writeLog(MyApplication.class,"main:: "+e.getMessage());
         }
-        //  testApi();
-
-
         MyLogger.writeLog(MyApplication.class, "Application is running....");
         SystemInfo.printSystemInfo();
         AppLanguage.setLocale(Locale.US);
         launch(args);
         MyLogger.writeLog(MyApplication.class, "Application is stopped....");
-
     }
 
-    private static void testApi() {
-        RemoteDataHelper remoteDataHelper = new RemoteDataHelper();
-        remoteDataHelper.fetchUserData(1, new FetchDataStatus<User>() {
-            @Override
-            public void loading(User data) {
-                MyLogger.writeLog(MyApplication.class, "loading==> " + data);
-            }
-
-            @Override
-            public void success(User data) {
-                MyLogger.writeLog(MyApplication.class, "success==> " + data);
-            }
-
-            @Override
-            public void error(String msg, User data) {
-                MyLogger.writeLog(MyApplication.class, "error==> " + msg);
-
-            }
-        });
-
-//        homeViewModel.fetchUserDataSimple(1, new FetchDataStatus<User>() {
-//            @Override
-//            public void loading(User data) {
-//                MyLogger.writeLog("Simple.loading==> "+data);
-//            }
-//
-//            @Override
-//            public void success(User data) {
-//                MyLogger.writeLog("Simple.success==> "+data);
-//            }
-//
-//            @Override
-//            public void error(String msg, User data) {
-//                MyLogger.writeLog("Simple.error==> "+msg);
-//
-//            }
-//        });
-    }
 }

@@ -3,7 +3,7 @@ package com.ba.fingerprint.scan;
 import com.ba.fingerprint.common.ConsolePrinter;
 import com.ba.fingerprint.common.DeviceHelper;
 import com.ba.fingerprint.common.NFIQFingerAllow;
-import com.ba.fingerprint.common.storage.FileConstant;
+import com.ba.fingerprint.base.FileConstant;
 import com.ba.fingerprint.exception.FingerprintException;
 import com.ba.fingerprint.interfaces.DermalogRunner;
 import com.ba.fingerprint.interfaces.FingerprintStatus;

@@ -1,6 +1,6 @@
 package com.ba.fingerprint.utils;
 
-import com.ba.fingerprint.common.storage.FileConstant;
+import com.ba.fingerprint.base.FileConstant;
 import com.ba.fingerprint.common.storage.ImageSaver;
 import com.ba.fingerprint.base.AppConstants;
 import com.ba.fingerprint.exception.WebcamException;

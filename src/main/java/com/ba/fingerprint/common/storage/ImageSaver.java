@@ -1,5 +1,6 @@
 package com.ba.fingerprint.common.storage;
 
+import com.ba.fingerprint.base.FileConstant;
 import com.ba.fingerprint.common.ConsolePrinter;
 import com.dermalog.biometricpassportsdk.utils.BufferedImageUtil;
 import com.dermalog.biometricpassportsdk.wrapped.BitmapInfoHeaderData;

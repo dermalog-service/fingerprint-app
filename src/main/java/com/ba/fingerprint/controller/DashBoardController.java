@@ -4,7 +4,7 @@ import com.ba.fingerprint.MyApplication;
 import com.ba.fingerprint.base.FingerDeviceStatus;
 import com.ba.fingerprint.base.InfoStatus;
 import com.ba.fingerprint.callback.FetchDataStatus;
-import com.ba.fingerprint.common.storage.FileConstant;
+import com.ba.fingerprint.base.FileConstant;
 import com.ba.fingerprint.common.storage.ImageSaver;
 import com.ba.fingerprint.exception.FingerprintException;
 import com.ba.fingerprint.exception.SingnatureException;

@@ -2,8 +2,7 @@ package com.ba.fingerprint.scan;
 
 import com.ba.fingerprint.common.ConsolePrinter;
 import com.ba.fingerprint.common.DeviceHelper;
-import com.ba.fingerprint.common.storage.FileConstant;
-import com.ba.fingerprint.common.storage.ImageSaver;
+import com.ba.fingerprint.base.FileConstant;
 import com.ba.fingerprint.exception.SingnatureException;
 import com.ba.fingerprint.interfaces.SignatureStatus;
 import com.ba.fingerprint.interfaces.SingnatureRunner;
@@ -18,7 +17,6 @@ import com.dermalog.biometricpassportsdk.wrapped.arguments.ErrorArgument;
 import com.dermalog.biometricpassportsdk.wrapped.arguments.ImageArgument;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.Objects;
 import java.util.concurrent.CountDownLatch;
 
