@@ -8,11 +8,6 @@ import retrofit2.Response;
 import retrofit2.http.*;
 
 public interface Info {
-    @GET("/todos/{id}")
-    Flowable<Response<User>> getUser(@Path("id") int userId);
-
-    @GET("/todos/{id}")
-    Observable<Response<User>> getUserSimple(@Path("id") int userId);
 
   //  @Headers("Content-Type: application/x-www-form-urlencoded")
     @FormUrlEncoded

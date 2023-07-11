@@ -8,9 +8,6 @@ import retrofit2.Response;
 import retrofit2.http.Body;
 
 public interface DataManager {
-    Flowable<Response<User>> getUser(int userId);
-
-    Observable<Response<User>> getUserSimple(int userId);
 
     Observable<Response<Token>> getToken();
 

@@ -106,7 +106,7 @@ public class RemoteDataHelper {
         writeLog(RemoteDataHelper.class, "\n\n\n\nSTART API CALL\n\n\n\n");
         dataManager.getToken()
                 .doOnSubscribe(s -> callBack.loading(null))
-                .onErrorReturn(throwable -> (Response<Token>) NetworkErrorHandler.handleThrowable(throwable, "Errror"))
+                .onErrorReturn(throwable -> (Response<Token>) NetworkErrorHandler.handleThrowable(throwable, "Error occurred.."))
                 .map((Function<Response<Token>, Resource<Token>>) userResponse -> parseToken(userResponse))
                 .flatMap(new Function<Resource<Token>, ObservableSource<Response<AttendanceInfoResB>>>() {
                     @Override
@@ -191,7 +191,7 @@ public class RemoteDataHelper {
         writeLog(RemoteDataHelper.class, "\n\n\n\nSTART API CALL-SUBMIT\n\n\n\n");
         dataManager.getToken()
                 .doOnSubscribe(s -> callBack.loading(null))
-                .onErrorReturn(throwable -> (Response<Token>) NetworkErrorHandler.handleThrowable(throwable, "Errror"))
+                .onErrorReturn(throwable -> (Response<Token>) NetworkErrorHandler.handleThrowable(throwable, "Error occurred..."))
                 .map((Function<Response<Token>, Resource<Token>>) userResponse -> parseToken(userResponse))
                 .flatMap(new Function<Resource<Token>, ObservableSource<Response<SimpleResponse>>>() {
                     @Override

@@ -31,15 +31,6 @@ public class DataManagerFactory implements DataManager{
         return factory;
     }
 
-    @Override
-    public Flowable<Response<User>> getUser(int userId) {
-        return infoService.getUser(userId);
-    }
-
-    @Override
-    public Observable<Response<User>> getUserSimple(int userId) {
-        return infoService.getUserSimple(userId);
-    }
 
     @Override
     public Observable<Response<Token>> getToken() {

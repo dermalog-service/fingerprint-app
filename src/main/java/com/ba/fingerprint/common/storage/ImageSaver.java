@@ -108,6 +108,7 @@ public class ImageSaver {
         initPath(FileConstant.LEFT_RIGHT_THUMB_PREVIEW_PATH);
         initPath(FileConstant.LEFT_RIGHT_THUMB_FINAL_PATH);
         initPath(FileConstant.LOG_FOLDER);
+        initPath(FileConstant.CONFIGURE_FOLDER);
 
         initPath(FileConstant.WEBCAM_IMAGE_PREVIEW_PATH);
         initPath(FileConstant.WEBCAM_IMAGE_FINAL_PATH);

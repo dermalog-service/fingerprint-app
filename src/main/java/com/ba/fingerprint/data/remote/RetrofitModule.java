@@ -16,8 +16,6 @@ import java.util.Collections;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
-import static com.ba.fingerprint.base.AppConstants.BASE_URL;
-
 public class RetrofitModule {
     private static Retrofit retrofit;
 
@@ -27,7 +25,7 @@ public class RetrofitModule {
     public static Retrofit getRetrofitInstance() {
         if (Objects.isNull(retrofit)) {
             retrofit = new Retrofit.Builder()
-                    .baseUrl(BASE_URL)
+                    .baseUrl(AppConstants.getBaseUrl())
                     .client(getProtectedHeader(getHttpLoggingInterceptor()))
                     .addConverterFactory(GsonConverterFactory.create())
                     .addCallAdapterFactory(RxJava3CallAdapterFactory.create())

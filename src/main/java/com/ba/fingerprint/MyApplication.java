@@ -1,15 +1,21 @@
 package com.ba.fingerprint;
 
+import com.ba.fingerprint.base.AppConstants;
 import com.ba.fingerprint.callback.FetchDataStatus;
 import com.ba.fingerprint.common.storage.ImageSaver;
+import com.ba.fingerprint.model.ConfigBean;
 import com.ba.fingerprint.model.User;
+import com.ba.fingerprint.utils.AppUtils;
+import com.ba.fingerprint.utils.FileUtils;
 import com.ba.fingerprint.utils.PageLoader;
 import com.ba.fingerprint.utils.ViewUtils;
 import com.ba.fingerprint.utils.lacalization.AppLanguage;
 import com.ba.fingerprint.utils.logger.MyLogger;
 import com.ba.fingerprint.utils.system.SystemInfo;
 import com.ba.fingerprint.controller.RemoteDataHelper;
+import javafx.application.Platform;
 import javafx.geometry.Rectangle2D;
+import javafx.scene.control.Alert;
 import javafx.scene.image.Image;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
@@ -56,14 +62,29 @@ public class MyApplication extends javafx.application.Application {
         try {
             ImageSaver.initDirectories();
             ImageSaver.flushImageSaver();
+            AppUtils.initConfigFile();
+            ConfigBean configBean = AppUtils.loadConfigFile();
+            AppConstants.setBaseUrl(configBean.getBaseUrl());
         } catch (Exception e) {
            MyLogger.writeLog(MyApplication.class,"main:: "+e.getMessage());
+           dialogShow(e.getMessage(), Alert.AlertType.ERROR);
+           return;
         }
         MyLogger.writeLog(MyApplication.class, "Application is running....");
         SystemInfo.printSystemInfo();
         AppLanguage.setLocale(Locale.US);
         launch(args);
         MyLogger.writeLog(MyApplication.class, "Application is stopped....");
+    }
+
+    public static void dialogShow(String msg, Alert.AlertType alertType) {
+        Platform.runLater(() -> {
+            Alert alert = new Alert(alertType);
+            alert.setTitle(null);
+            alert.setHeaderText(null);
+            alert.setContentText(msg);
+            alert.showAndWait();
+        });
     }
 
 }

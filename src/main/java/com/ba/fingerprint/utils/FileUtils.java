@@ -1,14 +1,17 @@
 package com.ba.fingerprint.utils;
 
+import com.ba.fingerprint.base.AppConstants;
 import com.ba.fingerprint.base.FileConstant;
 import com.ba.fingerprint.common.storage.ImageSaver;
-import com.ba.fingerprint.base.AppConstants;
 import com.ba.fingerprint.exception.WebcamException;
 import com.ba.fingerprint.utils.logger.MyLogger;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.io.*;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.util.Base64;
 import java.util.Objects;
 
@@ -40,7 +43,7 @@ public class FileUtils {
             byte[] imageData = new byte[(int) file.length()];
             fileInputStream.read(imageData);
             String base64String = Base64.getEncoder().encodeToString(imageData);
-            return AppConstants.BASE64_DATA_TAG+base64String;
+            return AppConstants.BASE64_DATA_TAG + base64String;
         } catch (IOException e) {
             MyLogger.writeLog(FileUtils.class, e.toString());
             return null;

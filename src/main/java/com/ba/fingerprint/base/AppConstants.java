@@ -10,7 +10,7 @@ public class AppConstants {
     public static final String VERSION_TEXT = "Version 1.0";
     public static final StringProperty versionText = new SimpleStringProperty(AppConstants.VERSION_TEXT);
   //  public static final String BASE_URL = "https://jsonplaceholder.typicode.com";
-    public static final String BASE_URL = "https://dev-eplotrajuk.oss.net.bd";
+    private static String BASE_URL = "https://dev-eplotrajuk.oss.net.bd";
 
     public static final String USER_NAME = "rajuk_attendance_collection";
     public static final String PASSWORD = "#at@rajuk@collection#";
@@ -29,5 +29,13 @@ public class AppConstants {
 
     public static void setToken(String token) {
         AppConstants.token = token;
+    }
+
+    public static String getBaseUrl(){
+        return BASE_URL;
+    }
+
+    public static void setBaseUrl(String baseUrl){
+        AppConstants.BASE_URL = baseUrl;
     }
 }

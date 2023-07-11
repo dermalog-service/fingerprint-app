@@ -15,15 +15,6 @@ public class InfoService implements Info {
         info = RetrofitModule.getRetrofitInstance().create(Info.class);
     }
 
-    @Override
-    public Flowable<Response<User>> getUser(int userId) {
-        return info.getUser(userId);
-    }
-
-    @Override
-    public Observable<Response<User>> getUserSimple(int userId) {
-        return info.getUserSimple(userId);
-    }
 
     @Override
     public Observable<Response<Token>> getToken(String username, String password, String clientId) {

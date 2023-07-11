@@ -22,5 +22,6 @@ public class FileConstant {
     public static final String SIGNATURE_FINAL_IMAGE_NAME = "signature_final";
 
     public static String LOG_FOLDER = "LOG";
+    public static String CONFIGURE_FOLDER = "CONFIGURATION";
 
 }
