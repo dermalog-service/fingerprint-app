@@ -16,6 +16,7 @@ import com.ba.fingerprint.model.remote.*;
 import com.ba.fingerprint.scan.FingerNFIQScanner;
 import com.ba.fingerprint.scan.FingerPrintConnector;
 import com.ba.fingerprint.scan.SignatureTask;
+import com.ba.fingerprint.utils.FileCompress;
 import com.ba.fingerprint.utils.FileUtils;
 import com.ba.fingerprint.utils.MessageText;
 import com.ba.fingerprint.utils.ViewUtils;
@@ -577,6 +578,7 @@ public class DashBoardController implements Initializable {
     }
 
     private void rhResetTask() {
+        controllerHelper.setAttandanceRightFingerprint(null);
         enableRHCaptureButton();
         disableRightHandResetButton();
         ImageSaver.deleteFiles(FileConstant.RIGHT_HAND_FINAL_PATH);
@@ -588,6 +590,7 @@ public class DashBoardController implements Initializable {
     }
 
     private void lhResetTask() {
+        controllerHelper.setAttandanceLeftFingerprint(null);
         enableLHCaptureButton();
         disableLeftHandResetButton();
         ImageSaver.deleteFiles(FileConstant.LEFT_HAND_FINAL_PATH);
@@ -599,6 +602,7 @@ public class DashBoardController implements Initializable {
     }
 
     private void lrThumbResetTask() {
+        controllerHelper.setAttandanceThumbFingerprint(null);
         enableLRThumbCaptureButton();
         disableLeftRightThumbResetButton();
         ImageSaver.deleteFiles(FileConstant.LEFT_RIGHT_THUMB_FINAL_PATH);
@@ -861,6 +865,11 @@ public class DashBoardController implements Initializable {
                     MyLogger.writeLog(DashBoardController.class, "onComplete....");
                     updateRHFingerImages(images);
                     updateLabelText(lblRHCaptureStatus, SUCCESS, "Fingerprint successfully captured...");
+
+                    final File file = controllerHelper.filterImageByImageName(images, FileConstant.RIGHT_HAND_FULL_IMAGE_NAME);
+                    final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(file));
+                    controllerHelper.setAttandanceRightFingerprint(base64String);
+
                     runner.stopCapture();
                 }
 
@@ -898,6 +907,11 @@ public class DashBoardController implements Initializable {
                     MyLogger.writeLog(DashBoardController.class, "onComplete....");
                     updateLHFingerImages(images);
                     updateLabelText(lblLHCaptureStatus, SUCCESS, "Fingerprint successfully captured...");
+
+                    final File file = controllerHelper.filterImageByImageName(images, FileConstant.LEFT_HAND_FULL_IMAGE_NAME);
+                    final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(file));
+                    controllerHelper.setAttandanceLeftFingerprint(base64String);
+
                     runner.stopCapture();
                 }
 
@@ -935,6 +949,11 @@ public class DashBoardController implements Initializable {
                     MyLogger.writeLog(DashBoardController.class, "onComplete....");
                     updateLRThumbFingerImages(images);
                     updateLabelText(lblLRThumbCuptureStatus, SUCCESS, "Fingerprint successfully captured...");
+
+                    final File image = controllerHelper.filterImageByImageName(images, FileConstant.LEFT_RIGHT_THUMB_FULL_IMAGE_NAME);
+                    final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(image));
+                    controllerHelper.setAttandanceThumbFingerprint(base64String);
+
                     runner.stopCapture();
                 }
 
@@ -973,8 +992,9 @@ public class DashBoardController implements Initializable {
                     MyLogger.writeLog(DashBoardController.class, "onCompleted....");
                     updatePeviewImage(imgSignature, image);
                     updateLabelText(lblSignatueCaptueStatus, SUCCESS, "Signature successfully captured...");
-                    final String base64String = FileUtils.fileToBase64String(image);
+                    final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(image));
                     controllerHelper.setAttandanceSignature(base64String);
+
                 }
 
                 @Override
@@ -1218,7 +1238,7 @@ public class DashBoardController implements Initializable {
         WebcamUtils.capture(webcam, file);
         MyLogger.writeLog(this.getClass(), "webcam-capture Image path :: " + file.getAbsolutePath());
         imageReset.setDisable(false);
-        final String base64String = FileUtils.fileToBase64String(file);
+        final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(file,0.8f));
         controllerHelper.setAttandancePhoto(base64String);
         MyLogger.writeLog(this.getClass(), "Image capture successfull..");
     }

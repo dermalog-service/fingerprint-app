@@ -18,7 +18,7 @@ public class ResourceFileInformation {
 
     public static String createUserDir() throws IOException {
 
-        final String dirName = "FingerprintApplication";
+        final String dirName = "AttendanceApp";
         final File homeDir = new File(System.getProperty("user.home"));
         final File dir = new File(homeDir, dirName);
         if (!dir.exists() && !dir.mkdirs()) {

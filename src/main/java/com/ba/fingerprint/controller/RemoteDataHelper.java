@@ -258,6 +258,11 @@ public class RemoteDataHelper {
                 return Resource.error("Internal server error", null);
             }
 
+            if(statusCode == 413){
+                callBack.error("Server error occurred.", null);
+                return Resource.error("Server error occurred.", null);
+            }
+
             if (statusCode == AppConstants.ERROR_CODE) {
                 callBack.error(userResponse.errorBody().string(), null);
                 return Resource.error(userResponse.errorBody().string(), null);
@@ -266,8 +271,8 @@ public class RemoteDataHelper {
         } catch (Throwable th) {
             System.out.println(this.getClass().getSimpleName() + " :: " + th);
         }
-        callBack.error("Fail to fetch data", null);
-        return Resource.error("Fail to fetch data", null);
+        callBack.error("Server error occurred..", null);
+        return Resource.error("Server error occurred.", null);
 
     }
 }

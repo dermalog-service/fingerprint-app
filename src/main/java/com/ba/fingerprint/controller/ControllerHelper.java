@@ -4,6 +4,7 @@ import com.ba.fingerprint.model.remote.AttendanceInfoRB;
 import com.ba.fingerprint.model.remote.CitizenRB;
 import com.ba.fingerprint.utils.ViewUtils;
 import com.ba.fingerprint.utils.logger.MyLogger;
+import com.google.gson.annotations.SerializedName;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
@@ -30,6 +31,11 @@ public class ControllerHelper {
     private String attandancePhoto;
     private String attandanceSignature;
     private Integer citizenId;
+    private Integer isImgMatched = 1;
+    private Integer isSignMatched = 1;
+    private String attandanceLeftFingerprint;
+    private String attandanceRightFingerprint;
+    private String attandanceThumbFingerprint;
 
     public ControllerHelper(ProgressIndicator progressIndicator, VBox mainContentPane) {
         this.progressIndicator = progressIndicator;
@@ -50,6 +56,17 @@ public class ControllerHelper {
             return any.get().toURI().toString();
         }
         return ViewUtils.getResourceFromDrawable("default_finger.bmp").toString();
+    }
+
+    public File filterImageByImageName(List<File> images, String imageName) {
+        if (Objects.isNull(images) || images.isEmpty()) {
+            return null;
+        }
+        Optional<File> any = images.stream().filter(m -> m.getName().contains(imageName)).findAny();
+        if (any.isPresent()) {
+            return any.get();
+        }
+        return null;
     }
 
     public void initVersionText(Label versionLabel) {
@@ -141,6 +158,11 @@ public class ControllerHelper {
                                 .citizenId(citizenId)
                                 .attandancePhoto(attandancePhoto)
                                 .attandanceSignature(attandanceSignature)
+                                .isImgMatched(isImgMatched)
+                                .isSignMatched(isSignMatched)
+                                .attandanceLeftFingerprint(attandanceLeftFingerprint)
+                                .attandanceRightFingerprint(attandanceRightFingerprint)
+                                .attandanceThumbFingerprint(attandanceThumbFingerprint)
                                 .build()
                 ))
                 .build();
@@ -175,6 +197,32 @@ public class ControllerHelper {
             MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"AttandanceSignature not found.");
             return false;
         }
+
+        if (Objects.isNull(citizenRB.getIsImgMatched())) {
+            MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"Image is not matched.");
+            return false;
+        }
+
+        if (Objects.isNull(citizenRB.getIsSignMatched())) {
+            MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"Sign is not matched.");
+            return false;
+        }
+
+        if (Objects.isNull(citizenRB.getAttandanceLeftFingerprint())) {
+            MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"Left hand fingerprint not found.");
+            return false;
+        }
+
+        if (Objects.isNull(citizenRB.getAttandanceRightFingerprint())) {
+            MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"Right hand fingerprint not found.");
+            return false;
+        }
+
+        if (Objects.isNull(citizenRB.getAttandanceThumbFingerprint())) {
+            MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"Left Right Thumb fingerprint not found.");
+            return false;
+        }
+
         return true;
     }
 
