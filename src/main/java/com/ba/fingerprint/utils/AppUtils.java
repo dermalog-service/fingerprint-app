@@ -25,9 +25,8 @@ public class AppUtils {
 
     private static void writeDefaultDataIntoConfigFile(File configFile) {
         final ConfigBean configBean = new ConfigBean(AppConstants.getBaseUrl());
-
         final Gson gson = new Gson();
-        String json = gson.toJson(configBean);
+        final String json = gson.toJson(configBean);
         FileWriter fw = null;
         try {
             fw = new FileWriter(configFile, true);
