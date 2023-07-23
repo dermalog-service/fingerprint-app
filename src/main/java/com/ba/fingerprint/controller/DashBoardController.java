@@ -485,8 +485,6 @@ public class DashBoardController implements Initializable {
     }
 
     private void viewResetTaskV2() {
-        controllerHelper.setSelectedTrackNo(null);
-        controllerHelper.setCitizenId(null);
         singnatureResetTask();
         btnImgCapture.setDisable(true);
         rhResetTask();
