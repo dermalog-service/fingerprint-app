@@ -6,15 +6,13 @@ import com.ba.fingerprint.data.DataManager;
 import com.ba.fingerprint.data.DataManagerFactory;
 import com.ba.fingerprint.data.remote.networkutil.NetworkErrorHandler;
 import com.ba.fingerprint.data.remote.networkutil.Resource;
-import com.ba.fingerprint.exception.TokenNotFoundExecption;
-import com.ba.fingerprint.model.User;
+import com.ba.fingerprint.exception.TokenNotFoundException;
 import com.ba.fingerprint.model.remote.*;
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.ObservableSource;
 import io.reactivex.rxjava3.core.Observer;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
-import io.reactivex.rxjava3.functions.Consumer;
 import io.reactivex.rxjava3.functions.Function;
 import okhttp3.ResponseBody;
 import retrofit2.Response;
@@ -112,20 +110,20 @@ public class RemoteDataHelper {
                     @Override
                     public ObservableSource<Response<AttendanceInfoResB>> apply(Resource<Token> tokenResource) throws Throwable {
                         if (Objects.isNull(tokenResource)) {
-                            throw new TokenNotFoundExecption("Token not found");
+                            throw new TokenNotFoundException("Token not found");
                         }
                         switch (tokenResource.status) {
                             case SUCCESS:
                                 Token data = tokenResource.data;
                                 if (Objects.isNull(data) || Objects.isNull(data.getToken())) {
-                                    throw new TokenNotFoundExecption("Token not found");
+                                    throw new TokenNotFoundException("Token not found");
                                 }
                                 AppConstants.setToken(data.getToken());
                                 return dataManager.getAttendanceInfo(trackBean);
                             case ERROR:
-                                throw new TokenNotFoundExecption(tokenResource.message);
+                                throw new TokenNotFoundException(tokenResource.message);
                             default:
-                                throw new TokenNotFoundExecption("Token not found");
+                                throw new TokenNotFoundException("Token not found");
                         }
                     }
                 })
@@ -197,20 +195,20 @@ public class RemoteDataHelper {
                     @Override
                     public ObservableSource<Response<SimpleResponse>> apply(Resource<Token> tokenResource) throws Throwable {
                         if (Objects.isNull(tokenResource)) {
-                            throw new TokenNotFoundExecption("Token not found");
+                            throw new TokenNotFoundException("Token not found");
                         }
                         switch (tokenResource.status) {
                             case SUCCESS:
                                 Token data = tokenResource.data;
                                 if (Objects.isNull(data) || Objects.isNull(data.getToken())) {
-                                    throw new TokenNotFoundExecption("Token not found");
+                                    throw new TokenNotFoundException("Token not found");
                                 }
                                 AppConstants.setToken(data.getToken());
                                 return dataManager.sendAttendanceInfo(attendanceInfoRB);
                             case ERROR:
-                                throw new TokenNotFoundExecption(tokenResource.message);
+                                throw new TokenNotFoundException(tokenResource.message);
                             default:
-                                throw new TokenNotFoundExecption("Token not found");
+                                throw new TokenNotFoundException("Token not found");
                         }
                     }
                 })

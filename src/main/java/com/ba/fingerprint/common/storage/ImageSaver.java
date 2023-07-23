@@ -113,7 +113,7 @@ public class ImageSaver {
         initPath(FileConstant.WEBCAM_IMAGE_PREVIEW_PATH);
         initPath(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
 
-        initPath(FileConstant.SINGNATUE_IMAGE_FINAL_PATH);
+        initPath(FileConstant.SIGNATURE_IMAGE_FINAL_PATH);
         initPath(FileConstant.SIGNATURE_IMAGE_PREVIEW_PATH);
         System.out.println("All required path successfully created");
     }
@@ -150,7 +150,7 @@ public class ImageSaver {
 
         deleteFiles(FileConstant.WEBCAM_IMAGE_PREVIEW_PATH);
         deleteFiles(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
-        deleteFiles(FileConstant.SINGNATUE_IMAGE_FINAL_PATH);
+        deleteFiles(FileConstant.SIGNATURE_IMAGE_FINAL_PATH);
         deleteFiles(FileConstant.SIGNATURE_IMAGE_PREVIEW_PATH);
         return true;
     }

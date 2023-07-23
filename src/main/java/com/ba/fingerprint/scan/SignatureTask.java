@@ -83,7 +83,7 @@ public class SignatureTask implements SingnatureRunner {
                     signatureStatus.onPreview(file);
                     return;
                 }
-                File file = saveImage(FileConstant.SINGNATUE_IMAGE_FINAL_PATH, FileConstant.SIGNATURE_FINAL_IMAGE_NAME, image);
+                File file = saveImage(FileConstant.SIGNATURE_IMAGE_FINAL_PATH, FileConstant.SIGNATURE_FINAL_IMAGE_NAME, image);
                 signatureStatus.onCompleted(file);
             }
         }

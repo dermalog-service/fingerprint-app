@@ -42,7 +42,6 @@ import javafx.embed.swing.SwingFXUtils;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
@@ -55,7 +54,6 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Paint;
-import javafx.stage.Screen;
 import javafx.util.StringConverter;
 
 import java.awt.image.BufferedImage;
@@ -318,7 +316,7 @@ public class DashBoardController implements Initializable {
     private void initServerImage(Citizen newValue) {
         String base64Photo = newValue.getBase64Photo();
         if (Objects.isNull(base64Photo) || base64Photo.isEmpty()) {
-            updatePeviewImage(imgServer, null, true);
+            updatePreviewImage(imgServer, null, true);
             lblErrorServerImage.setVisible(true);
             return;
         }
@@ -327,7 +325,7 @@ public class DashBoardController implements Initializable {
     }
 
     private void resetServerImage() {
-        updatePeviewImage(imgServer, null, true);
+        updatePreviewImage(imgServer, null, true);
         lblErrorServerImage.setVisible(false);
     }
 
@@ -604,7 +602,7 @@ public class DashBoardController implements Initializable {
         ImageSaver.deleteFiles(FileConstant.RIGHT_HAND_FINAL_PATH);
         ImageSaver.deleteFiles(FileConstant.RIGHT_HAND_PREVIEW_PATH);
         updateLabelText(lblRHCaptureStatus, NONE, null);
-        updatePeviewImage(rhPreviewImg, null, true);
+        updatePreviewImage(rhPreviewImg, null, true);
         updateRHFingerImages(new ArrayList<>());
         MyLogger.writeLog(DashBoardController.class, "RIGHT HAND RESET TASK SUCCESS");
     }
@@ -616,7 +614,7 @@ public class DashBoardController implements Initializable {
         ImageSaver.deleteFiles(FileConstant.LEFT_HAND_FINAL_PATH);
         ImageSaver.deleteFiles(FileConstant.LEFT_HAND_PREVIEW_PATH);
         updateLabelText(lblLHCaptureStatus, NONE, null);
-        updatePeviewImage(lhPreviewImg, null, true);
+        updatePreviewImage(lhPreviewImg, null, true);
         updateLHFingerImages(new ArrayList<>());
         MyLogger.writeLog(DashBoardController.class, "LEFT HAND RESET TASK SUCCESS");
     }
@@ -628,7 +626,7 @@ public class DashBoardController implements Initializable {
         ImageSaver.deleteFiles(FileConstant.LEFT_RIGHT_THUMB_FINAL_PATH);
         ImageSaver.deleteFiles(FileConstant.LEFT_RIGHT_THUMB_PREVIEW_PATH);
         updateLabelText(lblLRThumbCuptureStatus, NONE, null);
-        updatePeviewImage(lrThumbPreviewImg, null, true);
+        updatePreviewImage(lrThumbPreviewImg, null, true);
         updateLRThumbFingerImages(new ArrayList<>());
         MyLogger.writeLog(DashBoardController.class, "LEFT RIGHT THUMB RESET TASK SUCCESS");
     }
@@ -637,10 +635,10 @@ public class DashBoardController implements Initializable {
         controllerHelper.setAttandanceSignature(null);
         enableSignatureCaptureButton();
         disableSingnatureResetButton();
-        ImageSaver.deleteFiles(FileConstant.SINGNATUE_IMAGE_FINAL_PATH);
+        ImageSaver.deleteFiles(FileConstant.SIGNATURE_IMAGE_FINAL_PATH);
         ImageSaver.deleteFiles(FileConstant.SIGNATURE_IMAGE_PREVIEW_PATH);
         updateLabelText(lblSignatueCaptueStatus, NONE, null);
-        updatePeviewImage(imgSignature, null, true);
+        updatePreviewImage(imgSignature, null, true);
         MyLogger.writeLog(DashBoardController.class, "SINGNATURE RESET TASK SUCCESS");
     }
 
@@ -877,7 +875,7 @@ public class DashBoardController implements Initializable {
                 @Override
                 public void onPreview(File image) {
                     updateLabelText(lblRHCaptureStatus, INFO, "Please retry...");
-                    updatePeviewImage(rhPreviewImg, image);
+                    updatePreviewImage(rhPreviewImg, image);
                 }
 
                 @Override
@@ -919,7 +917,7 @@ public class DashBoardController implements Initializable {
                 @Override
                 public void onPreview(File image) {
                     updateLabelText(lblLHCaptureStatus, INFO, "Please retry...");
-                    updatePeviewImage(lhPreviewImg, image);
+                    updatePreviewImage(lhPreviewImg, image);
                 }
 
                 @Override
@@ -961,7 +959,7 @@ public class DashBoardController implements Initializable {
                 @Override
                 public void onPreview(File image) {
                     updateLabelText(lblLRThumbCuptureStatus, INFO, "Please retry...");
-                    updatePeviewImage(lrThumbPreviewImg, image);
+                    updatePreviewImage(lrThumbPreviewImg, image);
                 }
 
                 @Override
@@ -1003,16 +1001,17 @@ public class DashBoardController implements Initializable {
 
                 @Override
                 public void onPreview(File image) {
-                    updateLabelText(lblSignatueCaptueStatus, INFO, "Singnature capturing...");
-                    updatePeviewImage(imgSignature, image);
+                    updateLabelText(lblSignatueCaptueStatus, INFO, "Signature capturing...");
+                    updatePreviewImage(imgSignature, image);
                 }
 
                 @Override
                 public void onCompleted(File image) {
                     MyLogger.writeLog(DashBoardController.class, "onCompleted....");
-                    updatePeviewImage(imgSignature, image);
+                    updatePreviewImage(imgSignature, image);
                     updateLabelText(lblSignatueCaptueStatus, SUCCESS, "Signature successfully captured...");
                     final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(image));
+                    updatePreviewImage(imgSignature, image);
                     controllerHelper.setAttandanceSignature(base64String);
 
                 }
@@ -1080,7 +1079,7 @@ public class DashBoardController implements Initializable {
         });
     }
 
-    private void updatePeviewImage(ImageView imageView, File imgFile) {
+    private void updatePreviewImage(ImageView imageView, File imgFile) {
         Platform.runLater(() -> {
             String imgPath;
             if (imgFile == null) {
@@ -1093,11 +1092,11 @@ public class DashBoardController implements Initializable {
         });
     }
 
-    private void updatePeviewImage(ImageView imageView, File imgFile, boolean isPriview) {
+    private void updatePreviewImage(ImageView imageView, File imgFile, boolean isPreview) {
         Platform.runLater(() -> {
             String imgPath;
             if (imgFile == null) {
-                if (isPriview) {
+                if (isPreview) {
                     imgPath = ViewUtils.getResourceFromDrawable("default_preview.bmp").toString();
                 } else {
                     imgPath = ViewUtils.getResourceFromDrawable("default_finger.bmp").toString();

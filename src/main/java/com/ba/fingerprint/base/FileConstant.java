@@ -15,8 +15,8 @@ public class FileConstant {
     public static final String WEBCAM_IMAGE_PREVIEW_PATH = "WEBCAM\\PREVIEW";
     public static final String WEBCAM_IMAGE_FINAL_PATH = "WEBCAM\\FINAL";
 
-    public static final String SIGNATURE_IMAGE_PREVIEW_PATH = "SINGNATURE\\PREVIEW";
-    public static final String SINGNATUE_IMAGE_FINAL_PATH = "SINGNATURE\\FINAL";
+    public static final String SIGNATURE_IMAGE_PREVIEW_PATH = "SIGNATURE\\PREVIEW";
+    public static final String SIGNATURE_IMAGE_FINAL_PATH = "SIGNATURE\\FINAL";
 
     public static final String SIGNATURE_PREVIEW_IMAGE_NAME = "signature_preview";
     public static final String SIGNATURE_FINAL_IMAGE_NAME = "signature_final";
