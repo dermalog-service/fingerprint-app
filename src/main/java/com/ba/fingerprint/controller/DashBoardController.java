@@ -42,6 +42,7 @@ import javafx.embed.swing.SwingFXUtils;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
@@ -54,6 +55,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Paint;
+import javafx.stage.Screen;
 import javafx.util.StringConverter;
 
 import java.awt.image.BufferedImage;
@@ -219,6 +221,7 @@ public class DashBoardController implements Initializable {
     private final BooleanProperty isVisibleWebcamErrorLbl = new SimpleBooleanProperty(false);
     private final BooleanProperty isVisibleWebcamProgressIndicator = new SimpleBooleanProperty(false);
     private final StringProperty webcamErrorMessage = new SimpleStringProperty();
+    private final DoubleProperty width = new SimpleDoubleProperty();
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -298,6 +301,7 @@ public class DashBoardController implements Initializable {
                 controllerHelper.setSelectedTrackNo(newValue.getTrackingNo());
                 controllerHelper.setCitizenId(newValue.getCitizenId());
                 webcamCaptureBtnFlag = true;
+                viewResetTaskV2();
                 initView();
                 initServerImage(newValue);
                 initNIDLabel(newValue);
@@ -481,6 +485,22 @@ public class DashBoardController implements Initializable {
         updateLabelText(lblNIDNo, NONE, "");
         webcamReset();
     }
+
+    private void viewResetTaskV2() {
+        controllerHelper.setSelectedTrackNo(null);
+        controllerHelper.setCitizenId(null);
+        singnatureResetTask();
+        btnImgCapture.setDisable(true);
+        rhResetTask();
+        lhResetTask();
+        lrThumbResetTask();
+        disableLHCaptureButton();
+        disableRHCaptureButton();
+        disableLRThumbCaptureButton();
+        disableSignatureCaptureButton();
+        updateLabelText(lblNIDNo, NONE, "");
+    }
+
 
 
     private void initComboData(List<Citizen> citizenList) {
@@ -818,7 +838,7 @@ public class DashBoardController implements Initializable {
 
                     @Override
                     public void onComplete() {
-                        MyLogger.writeLog(DashBoardController.class, "SINGNATUE CAPTURE SUCCESS");
+                        MyLogger.writeLog(DashBoardController.class, "SIGNATURE CAPTURE SUCCESS");
                         compositeDisposable.clear();
                         enableSingnatureResetButton();
                         fingerDeviceStatus = new FingerDeviceStatus(false, "");

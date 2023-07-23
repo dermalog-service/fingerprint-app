@@ -32,8 +32,8 @@ public class MyApplication extends javafx.application.Application {
     public void start(Stage stage) throws Exception {
         MyApplication.primaryStage = stage;
         primaryStage.setTitle("ATTENDANCE APPLICATION");
-        primaryStage.getIcons().add(new Image(ViewUtils.getResourceFromDrawable("image/logo/logo.png").toString()));
-        // viewConfigure(stage);
+    //    primaryStage.getIcons().add(new Image(ViewUtils.getResourceFromDrawable("image/logo/logo.png").toString()));
+         viewConfigure(stage);
 
           PageLoader.loadDashboardPage(stage);
 
@@ -44,13 +44,13 @@ public class MyApplication extends javafx.application.Application {
 
 
     private void viewConfigure(Stage stage) {
-        stage.initStyle(StageStyle.TRANSPARENT);
-        stage.setX(visualBounds.getMinX());//visualBounds.getMinX()
-        stage.setY(visualBounds.getMinY());//visualBounds.getMinY()
-        stage.setWidth(1920);//visualBounds.getWidth()
-        stage.setHeight(1080);//visualBounds.getHeight()
-//        primaryStage.setFullScreen(true);
-        stage.setMaximized(true);
+//        stage.initStyle(StageStyle.TRANSPARENT);
+//        stage.setX(visualBounds.getMinX());//visualBounds.getMinX()
+//        stage.setY(visualBounds.getMinY());//visualBounds.getMinY()
+//        stage.setWidth(1920);//visualBounds.getWidth()
+//        stage.setHeight(1080);//visualBounds.getHeight()
+  //      primaryStage.setFullScreen(true);
+        stage.setResizable(false);
     }
 
 
