@@ -733,7 +733,7 @@
          <bottom>
             <StackPane prefHeight="15.0" prefWidth="200.0" BorderPane.alignment="CENTER">
                <children>
-                  <Label fx:id="lblVersionText" text="Version : 1.0" StackPane.alignment="CENTER_LEFT">
+                  <Label fx:id="lblVersionText" text="Version : 1.0" StackPane.alignment="BOTTOM_LEFT">
                      <font>
                         <Font name="System Bold Italic" size="12.0" />
                      </font>
