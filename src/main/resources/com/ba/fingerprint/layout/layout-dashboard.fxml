@@ -223,7 +223,7 @@
                                                                   <Rectangle2D />
                                                                </viewport>
                                                             </ImageView>
-                                                            <Label fx:id="lblErrorServerImage1" alignment="CENTER" contentDisplay="CENTER" text="Singrature not found" textFill="#1855cc" visible="false" />
+                                                            <Label fx:id="lblErrorServerSignatureImage" alignment="CENTER" contentDisplay="CENTER" text="Singrature not found" textFill="#1855cc" visible="false" />
                                                          </children>
                                                       </StackPane>
                                                    </children>

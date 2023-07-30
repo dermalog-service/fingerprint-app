@@ -210,6 +210,8 @@ public class DashBoardController implements Initializable {
 
     @FXML
     private Label lblErrorServerImage;
+    @FXML
+    private Label lblErrorServerSignatureImage;
 
     private Observable<Object> rightHandCapture;
     private Observable<Object> leftHandCapture;
@@ -306,6 +308,7 @@ public class DashBoardController implements Initializable {
                 viewResetTaskV2();
                 initView();
                 initServerImage(newValue);
+                initSignatureServerImage(newValue);
                 initNIDLabel(newValue);
             }
         });
@@ -332,9 +335,25 @@ public class DashBoardController implements Initializable {
         imgServer.setImage(new Image(byteArrayInputStream));
     }
 
+    private void initSignatureServerImage(Citizen newValue) {
+        String base64Photo = newValue.getBase64Signature();
+        if (Objects.isNull(base64Photo) || base64Photo.isEmpty()) {
+            updatePreviewImage(imgServerSignature, null, true);
+            lblErrorServerSignatureImage.setVisible(true);
+            return;
+        }
+        ByteArrayInputStream byteArrayInputStream = FileUtils.convertBase64Image(base64Photo);
+        imgServerSignature.setImage(new Image(byteArrayInputStream));
+    }
+
     private void resetServerImage() {
         updatePreviewImage(imgServer, null, true);
         lblErrorServerImage.setVisible(false);
+    }
+
+    private void resetServerSignatureImage() {
+        updatePreviewImage(imgServerSignature, null, true);
+        lblErrorServerSignatureImage.setVisible(false);
     }
 
     private void initView() {
@@ -479,6 +498,7 @@ public class DashBoardController implements Initializable {
         controllerHelper.setSelectedTrackNo(null);
         controllerHelper.setCitizenId(null);
         resetServerImage();
+        resetServerSignatureImage();
         signatureResetTask();
         btnImgCapture.setDisable(true);
         rhResetTask();
