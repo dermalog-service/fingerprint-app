@@ -331,7 +331,8 @@ public class DashBoardController implements Initializable {
             lblErrorServerImage.setVisible(true);
             return;
         }
-        ByteArrayInputStream byteArrayInputStream = FileUtils.convertBase64Image(base64Photo);
+        lblErrorServerImage.setVisible(false);
+        final ByteArrayInputStream byteArrayInputStream = FileUtils.convertBase64Image(base64Photo);
         imgServer.setImage(new Image(byteArrayInputStream));
     }
 
@@ -342,7 +343,8 @@ public class DashBoardController implements Initializable {
             lblErrorServerSignatureImage.setVisible(true);
             return;
         }
-        ByteArrayInputStream byteArrayInputStream = FileUtils.convertBase64Image(base64Photo);
+        lblErrorServerSignatureImage.setVisible(false);
+        final ByteArrayInputStream byteArrayInputStream = FileUtils.convertBase64Image(base64Photo);
         imgServerSignature.setImage(new Image(byteArrayInputStream));
     }
 
