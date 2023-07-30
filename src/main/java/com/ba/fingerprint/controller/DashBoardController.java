@@ -661,7 +661,7 @@ public class DashBoardController implements Initializable {
     private void signatureResetTask() {
         controllerHelper.setAttandanceSignature(null);
         enableSignatureCaptureButton();
-        disableSingnatureResetButton();
+        disableSignatureResetButton();
         ImageSaver.deleteFiles(FileConstant.SIGNATURE_IMAGE_FINAL_PATH);
         ImageSaver.deleteFiles(FileConstant.SIGNATURE_IMAGE_PREVIEW_PATH);
         updateLabelText(lblSignatureCaptureStatus, NONE, null);
@@ -719,7 +719,7 @@ public class DashBoardController implements Initializable {
     }
 
     private void signatureCapture() {
-        MyLogger.writeLog(DashBoardController.class, "CLICK ON SINGNATURE CAPTURE BUTTON");
+        MyLogger.writeLog(DashBoardController.class, "CLICK ON SIGNATURE CAPTURE BUTTON");
         if (fingerDeviceStatus.getIsBusy()) {
             MyLogger.writeLog(DashBoardController.class, fingerDeviceStatus.getCause());
             controllerHelper.dialogShow(fingerDeviceStatus.getCause());
@@ -844,7 +844,7 @@ public class DashBoardController implements Initializable {
                     public void onSubscribe(@NonNull Disposable d) {
                         compositeDisposable.add(d);
                         disableSignatureCaptureButton();
-                        disableSingnatureResetButton();
+                        disableSignatureResetButton();
                         fingerDeviceStatus = new FingerDeviceStatus(true, MessageText.SINGNATURE_STATUS_CASE);
                     }
 
@@ -865,7 +865,7 @@ public class DashBoardController implements Initializable {
                     public void onComplete() {
                         MyLogger.writeLog(DashBoardController.class, "SIGNATURE CAPTURE SUCCESS");
                         compositeDisposable.clear();
-                        enableSingnatureResetButton();
+                        enableSignatureResetButton();
                         fingerDeviceStatus = new FingerDeviceStatus(false, "");
                     }
                 });
@@ -1197,12 +1197,12 @@ public class DashBoardController implements Initializable {
         Platform.runLater(() -> lrThumbReset.setDisable(false));
     }
 
-    private void enableSingnatureResetButton() {
+    private void enableSignatureResetButton() {
         Platform.runLater(() -> btnSignatureReset.setDisable(false));
     }
 
 
-    private void disableSingnatureResetButton() {
+    private void disableSignatureResetButton() {
         Platform.runLater(() -> btnSignatureReset.setDisable(true));
     }
 
