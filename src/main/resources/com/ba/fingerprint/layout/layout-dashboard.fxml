@@ -12,6 +12,7 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
@@ -159,7 +160,7 @@
                                              </StackPane.margin>
                                           </ImageView>
                                           <Label fx:id="lblErrorWebCam" text="Camera not found" textFill="#cd1818" visible="false" />
-                                          <ProgressIndicator fx:id="webcamProgressIndecator" maxHeight="80.0" maxWidth="80.0" prefHeight="80.0" prefWidth="80.0" visible="false" />
+                                          <ProgressIndicator fx:id="webcamProgressIndicator" maxHeight="80.0" maxWidth="80.0" prefHeight="80.0" prefWidth="80.0" visible="false" />
                                        </children>
                                        <VBox.margin>
                                           <Insets top="8.0" />
@@ -171,7 +172,7 @@
                                  <children>
                                     <StackPane prefHeight="50.0" prefWidth="200.0">
                                        <children>
-                                          <Label text="SINGNATURE">
+                                          <Label text="SIGNATURE">
                                              <font>
                                                 <Font name="System Bold" size="14.0" />
                                              </font>
@@ -179,7 +180,7 @@
                                                 <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                                              </padding>
                                           </Label>
-                                          <Button fx:id="btnSingnatureReset" disable="true" mnemonicParsing="false" text="Reset" StackPane.alignment="CENTER_RIGHT">
+                                          <Button fx:id="btnSignatureReset" disable="true" mnemonicParsing="false" text="Reset" StackPane.alignment="CENTER_RIGHT">
                                              <StackPane.margin>
                                                 <Insets right="5.0" />
                                              </StackPane.margin>
@@ -193,33 +194,69 @@
                                     </StackPane>
                                     <StackPane prefHeight="150.0" prefWidth="200.0">
                                        <children>
-                                          <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
+                                          <HBox>
                                              <children>
-                                                <StackPane prefHeight="20.0" prefWidth="200.0" style="-fx-background-color: F5EFE7;">
+                                                <VBox alignment="CENTER" prefHeight="200.0">
                                                    <children>
-                                                      <Label fx:id="lblSignatueCaptueStatus">
-                                                         <font>
-                                                            <Font name="System Bold Italic" size="14.0" />
-                                                         </font>
-                                                         <padding>
-                                                            <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                                                         </padding>
-                                                      </Label>
+                                                      <StackPane prefHeight="20.0" prefWidth="200.0" style="-fx-background-color: F5EFE7;">
+                                                         <children>
+                                                            <Label text="Server Signature">
+                                                               <font>
+                                                                  <Font name="System Bold Italic" size="12.0" />
+                                                               </font>
+                                                               <padding>
+                                                                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                                               </padding>
+                                                            </Label>
+                                                         </children>
+                                                      </StackPane>
+                                                      <StackPane>
+                                                         <VBox.margin>
+                                                            <Insets bottom="5.0" top="5.0" />
+                                                         </VBox.margin>
+                                                         <children>
+                                                            <ImageView fx:id="imgServerSignature" fitHeight="150.0" fitWidth="150.0" pickOnBounds="true">
+                                                               <image>
+                                                                  <Image url="@../drawable/default_preview.bmp" />
+                                                               </image>
+                                                               <viewport>
+                                                                  <Rectangle2D />
+                                                               </viewport>
+                                                            </ImageView>
+                                                            <Label fx:id="lblErrorServerImage1" alignment="CENTER" contentDisplay="CENTER" text="Singrature not found" textFill="#1855cc" visible="false" />
+                                                         </children>
+                                                      </StackPane>
                                                    </children>
-                                                </StackPane>
-                                                <ImageView fx:id="imgSignature" fitHeight="158.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
-                                                   <image>
-                                                      <Image url="@../drawable/default_preview.bmp" />
-                                                   </image>
-                                                   <viewport>
-                                                      <Rectangle2D />
-                                                   </viewport>
-                                                   <VBox.margin>
-                                                      <Insets bottom="5.0" top="5.0" />
-                                                   </VBox.margin>
-                                                </ImageView>
+                                                </VBox>
+                                                <VBox alignment="CENTER" prefHeight="200.0">
+                                                   <children>
+                                                      <StackPane prefHeight="20.0" prefWidth="200.0" style="-fx-background-color: F5EFE7;">
+                                                         <children>
+                                                            <Label fx:id="lblSignatureCaptureStatus">
+                                                               <font>
+                                                                  <Font name="System Bold Italic" size="12.0" />
+                                                               </font>
+                                                               <padding>
+                                                                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                                               </padding>
+                                                            </Label>
+                                                         </children>
+                                                      </StackPane>
+                                                      <ImageView fx:id="imgSignature" fitHeight="150.0" fitWidth="150.0" pickOnBounds="true">
+                                                         <image>
+                                                            <Image url="@../drawable/default_preview.bmp" />
+                                                         </image>
+                                                         <viewport>
+                                                            <Rectangle2D />
+                                                         </viewport>
+                                                         <VBox.margin>
+                                                            <Insets bottom="5.0" top="5.0" />
+                                                         </VBox.margin>
+                                                      </ImageView>
+                                                   </children>
+                                                </VBox>
                                              </children>
-                                          </VBox>
+                                          </HBox>
                                        </children>
                                        <VBox.margin>
                                           <Insets top="8.0" />
@@ -610,7 +647,7 @@
                                     </StackPane>
                                     <StackPane prefHeight="20.0" prefWidth="200.0" style="-fx-background-color: F5EFE7;">
                                        <children>
-                                          <Label fx:id="lblLRThumbCuptureStatus">
+                                          <Label fx:id="lblLRThumbCaptureStatus">
                                              <font>
                                                 <Font name="System Bold Italic" size="14.0" />
                                              </font>

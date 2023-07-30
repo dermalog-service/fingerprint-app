@@ -145,7 +145,7 @@ public class DashBoardController implements Initializable {
     private ImageView lrThumbPreviewImg;
 
     @FXML
-    private Label lblLRThumbCuptureStatus;
+    private Label lblLRThumbCaptureStatus;
 
     @FXML
     private ImageView leftThumbImg;
@@ -178,22 +178,24 @@ public class DashBoardController implements Initializable {
     private Label lblErrorWebCam;
 
     @FXML
-    private ProgressIndicator webcamProgressIndecator;
+    private ProgressIndicator webcamProgressIndicator;
 
     @FXML
     private ProgressIndicator progressIndicator;
 
     @FXML
-    private Button btnSingnatureReset;
+    private Button btnSignatureReset;
 
     @FXML
     private Button btnSignatureCapture;
 
     @FXML
     private ImageView imgSignature;
+    @FXML
+    private ImageView imgServerSignature;
 
     @FXML
-    private Label lblSignatueCaptueStatus;
+    private Label lblSignatureCaptureStatus;
 
     @FXML
     private FlowPane imageCapturePane;
@@ -343,7 +345,7 @@ public class DashBoardController implements Initializable {
 
         lblErrorWebCam.visibleProperty().bind(isVisibleWebcamErrorLbl);
         lblErrorWebCam.textProperty().bind(webcamErrorMessage);
-        webcamProgressIndecator.visibleProperty().bind(isVisibleWebcamProgressIndicator);
+        webcamProgressIndicator.visibleProperty().bind(isVisibleWebcamProgressIndicator);
         isVisibleWebcamProgressIndicator.addListener(((observable, oldValue, newValue) -> {
             if (!newValue && webcamCaptureBtnFlag) {
                 btnImgCapture.setDisable(false);
@@ -371,7 +373,7 @@ public class DashBoardController implements Initializable {
         imageReset.setOnAction(this::resetBtn);
 
         btnSignatureCapture.setOnAction(this::fingerAndSignatureCapture);
-        btnSingnatureReset.setOnAction(this::resetBtn);
+        btnSignatureReset.setOnAction(this::resetBtn);
 
 
         btnSubmit.setOnAction(event -> {
@@ -477,7 +479,7 @@ public class DashBoardController implements Initializable {
         controllerHelper.setSelectedTrackNo(null);
         controllerHelper.setCitizenId(null);
         resetServerImage();
-        singnatureResetTask();
+        signatureResetTask();
         btnImgCapture.setDisable(true);
         rhResetTask();
         lhResetTask();
@@ -492,7 +494,7 @@ public class DashBoardController implements Initializable {
     }
 
     private void viewResetTaskV2() {
-        singnatureResetTask();
+        signatureResetTask();
         btnImgCapture.setDisable(true);
         rhResetTask();
         lhResetTask();
@@ -568,8 +570,8 @@ public class DashBoardController implements Initializable {
             return;
         }
 
-        if (ID.equals(btnSingnatureReset.getId())) {
-            singnatureResetTask();
+        if (ID.equals(btnSignatureReset.getId())) {
+            signatureResetTask();
             return;
         }
     }
@@ -630,19 +632,19 @@ public class DashBoardController implements Initializable {
         disableLeftRightThumbResetButton();
         ImageSaver.deleteFiles(FileConstant.LEFT_RIGHT_THUMB_FINAL_PATH);
         ImageSaver.deleteFiles(FileConstant.LEFT_RIGHT_THUMB_PREVIEW_PATH);
-        updateLabelText(lblLRThumbCuptureStatus, NONE, null);
+        updateLabelText(lblLRThumbCaptureStatus, NONE, null);
         updatePreviewImage(lrThumbPreviewImg, null, true);
         updateLRThumbFingerImages(new ArrayList<>());
         MyLogger.writeLog(DashBoardController.class, "LEFT RIGHT THUMB RESET TASK SUCCESS");
     }
 
-    private void singnatureResetTask() {
+    private void signatureResetTask() {
         controllerHelper.setAttandanceSignature(null);
         enableSignatureCaptureButton();
         disableSingnatureResetButton();
         ImageSaver.deleteFiles(FileConstant.SIGNATURE_IMAGE_FINAL_PATH);
         ImageSaver.deleteFiles(FileConstant.SIGNATURE_IMAGE_PREVIEW_PATH);
-        updateLabelText(lblSignatueCaptueStatus, NONE, null);
+        updateLabelText(lblSignatureCaptureStatus, NONE, null);
         updatePreviewImage(imgSignature, null, true);
         MyLogger.writeLog(DashBoardController.class, "SINGNATURE RESET TASK SUCCESS");
     }
@@ -859,7 +861,7 @@ public class DashBoardController implements Initializable {
         }
 
         if (e instanceof SingnatureException) {
-            updateLabelText(lblSignatueCaptueStatus, ERROR, e.getMessage());
+            updateLabelText(lblSignatureCaptureStatus, ERROR, e.getMessage());
             return;
         }
         MyLogger.writeLog(DashBoardController.class, e.toString());
@@ -958,12 +960,12 @@ public class DashBoardController implements Initializable {
                 @Override
                 public void onStart(String message) {
                     initDeviceStatusSuccess();
-                    updateLabelText(lblLRThumbCuptureStatus, INFO, message);
+                    updateLabelText(lblLRThumbCaptureStatus, INFO, message);
                 }
 
                 @Override
                 public void onPreview(File image) {
-                    updateLabelText(lblLRThumbCuptureStatus, INFO, "Please retry...");
+                    updateLabelText(lblLRThumbCaptureStatus, INFO, "Please retry...");
                     updatePreviewImage(lrThumbPreviewImg, image);
                 }
 
@@ -971,7 +973,7 @@ public class DashBoardController implements Initializable {
                 public void onCompleted(List<File> images) {
                     MyLogger.writeLog(DashBoardController.class, "onComplete....");
                     updateLRThumbFingerImages(images);
-                    updateLabelText(lblLRThumbCuptureStatus, SUCCESS, "Fingerprint successfully captured...");
+                    updateLabelText(lblLRThumbCaptureStatus, SUCCESS, "Fingerprint successfully captured...");
 
                     final File image = controllerHelper.filterImageByImageName(images, FileConstant.LEFT_RIGHT_THUMB_FULL_IMAGE_NAME);
                     final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(image));
@@ -1001,12 +1003,12 @@ public class DashBoardController implements Initializable {
                 @Override
                 public void onStart(String message) {
                     initDeviceStatusSuccess();
-                    updateLabelText(lblSignatueCaptueStatus, INFO, message);
+                    updateLabelText(lblSignatureCaptureStatus, INFO, message);
                 }
 
                 @Override
                 public void onPreview(File image) {
-                    updateLabelText(lblSignatueCaptueStatus, INFO, "Signature capturing...");
+                    updateLabelText(lblSignatureCaptureStatus, INFO, "Signature capturing...");
                     updatePreviewImage(imgSignature, image);
                 }
 
@@ -1014,7 +1016,7 @@ public class DashBoardController implements Initializable {
                 public void onCompleted(File image) {
                     MyLogger.writeLog(DashBoardController.class, "onCompleted....");
                     updatePreviewImage(imgSignature, image);
-                    updateLabelText(lblSignatueCaptueStatus, SUCCESS, "Signature successfully captured...");
+                    updateLabelText(lblSignatureCaptureStatus, SUCCESS, "Signature successfully captured...");
                     final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(image));
                     updatePreviewImage(imgSignature, image);
                     controllerHelper.setAttandanceSignature(base64String);
@@ -1176,12 +1178,12 @@ public class DashBoardController implements Initializable {
     }
 
     private void enableSingnatureResetButton() {
-        Platform.runLater(() -> btnSingnatureReset.setDisable(false));
+        Platform.runLater(() -> btnSignatureReset.setDisable(false));
     }
 
 
     private void disableSingnatureResetButton() {
-        Platform.runLater(() -> btnSingnatureReset.setDisable(true));
+        Platform.runLater(() -> btnSignatureReset.setDisable(true));
     }
 
     private void disableSignatureCaptureButton() {
