@@ -203,6 +203,8 @@ public class DashBoardController implements Initializable {
 
     @FXML
     private Label lblNIDNo;
+    @FXML
+    private Label lblFatherName;
 
     @FXML
     private Label lblErrorServerImage;
@@ -308,9 +310,13 @@ public class DashBoardController implements Initializable {
     }
 
     private void initNIDLabel(Citizen citizen) {
-        String identificationType = Optional.ofNullable(citizen.getIdentificationType()).orElse("").toUpperCase();
-        String identityNumber = Optional.ofNullable(citizen.getIdentityNumber()).orElse("");
-        updateLabelText(lblNIDNo, INFO, identificationType + ": " + identityNumber);
+        final String identificationType = Optional.ofNullable(citizen.getIdentificationType()).orElse("").toUpperCase();
+        final String identityNumber = Optional.ofNullable(citizen.getIdentityNumber()).orElse("");
+        final String NID = identificationType + ": " + identityNumber;
+        final String FName = "Father's Name: " + Optional.ofNullable(citizen.getFatherName()).orElse("");
+
+        updateLabelText(lblNIDNo, INFO, NID);
+        updateLabelText(lblFatherName, INFO, FName);
     }
 
     private void initServerImage(Citizen newValue) {
@@ -481,6 +487,7 @@ public class DashBoardController implements Initializable {
         disableLRThumbCaptureButton();
         disableSignatureCaptureButton();
         updateLabelText(lblNIDNo, NONE, "");
+        updateLabelText(lblFatherName, NONE, "");
         webcamReset();
     }
 
@@ -495,8 +502,8 @@ public class DashBoardController implements Initializable {
         disableLRThumbCaptureButton();
         disableSignatureCaptureButton();
         updateLabelText(lblNIDNo, NONE, "");
+        updateLabelText(lblFatherName, NONE, "");
     }
-
 
 
     private void initComboData(List<Citizen> citizenList) {
@@ -1255,7 +1262,7 @@ public class DashBoardController implements Initializable {
         WebcamUtils.capture(webcam, file);
         MyLogger.writeLog(this.getClass(), "webcam-capture Image path :: " + file.getAbsolutePath());
         imageReset.setDisable(false);
-        final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(file,0.8f));
+        final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(file, 0.8f));
         controllerHelper.setAttandancePhoto(base64String);
         MyLogger.writeLog(this.getClass(), "Image capture successfull..");
     }

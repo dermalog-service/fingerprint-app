@@ -11,6 +11,8 @@ public class Citizen implements Serializable {
     @SerializedName("citizen_id")
     private Integer citizenId;
     private String name;
+    @SerializedName("father_name")
+    private String fatherName;
     @SerializedName("identification_type")
     private String identificationType;
     @SerializedName("identity_number")

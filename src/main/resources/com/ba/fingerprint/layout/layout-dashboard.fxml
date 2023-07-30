@@ -67,6 +67,7 @@
                                           <Insets top="5.0" />
                                        </VBox.margin>
                                     </Label>
+                                    <Label fx:id="lblFatherName" />
                                  </children>
                                  <StackPane.margin>
                                     <Insets />
