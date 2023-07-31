@@ -1223,7 +1223,7 @@ public class DashBoardController implements Initializable {
         imageReset.setDisable(true);
         ImageSaver.deleteFiles(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
         initializeWebCam();
-        MyLogger.writeLog(this.getClass(), "Image reset sucessfull..");
+        MyLogger.writeLog(this.getClass(), "Image reset successful..");
     }
 
     private void onClickImageCapture(ActionEvent actionEvent) {
