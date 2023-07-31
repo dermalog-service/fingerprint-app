@@ -668,7 +668,7 @@ public class DashBoardController implements Initializable {
         ImageSaver.deleteFiles(FileConstant.SIGNATURE_IMAGE_PREVIEW_PATH);
         updateLabelText(lblSignatureCaptureStatus, NONE, null);
         updatePreviewImage(imgSignature, null, true);
-        MyLogger.writeLog(DashBoardController.class, "SINGNATURE RESET TASK SUCCESS");
+        MyLogger.writeLog(DashBoardController.class, "SIGNATURE RESET TASK SUCCESS");
     }
 
 
