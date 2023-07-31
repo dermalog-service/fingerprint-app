@@ -325,7 +325,7 @@ public class DashBoardController implements Initializable {
     }
 
     private void initServerImage(Citizen newValue) {
-        String base64Photo = newValue.getBase64Photo();
+        final String base64Photo = newValue.getBase64Photo();
         if (Objects.isNull(base64Photo) || base64Photo.isEmpty()) {
             updatePreviewImage(imgServer, null, true);
             lblErrorServerImage.setVisible(true);
@@ -337,7 +337,7 @@ public class DashBoardController implements Initializable {
     }
 
     private void initSignatureServerImage(Citizen newValue) {
-        String base64Photo = newValue.getBase64Signature();
+        final String base64Photo = newValue.getBase64Signature();
         if (Objects.isNull(base64Photo) || base64Photo.isEmpty()) {
             updatePreviewImage(imgServerSignature, null, true);
             lblErrorServerSignatureImage.setVisible(true);
