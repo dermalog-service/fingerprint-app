@@ -1288,7 +1288,7 @@ public class DashBoardController implements Initializable {
         imageReset.setDisable(false);
         final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(file, 0.8f));
         controllerHelper.setAttandancePhoto(base64String);
-        MyLogger.writeLog(this.getClass(), "Image capture successfull..");
+        MyLogger.writeLog(this.getClass(), "Image capture successfully..");
     }
 
 
