@@ -7,19 +7,26 @@ import com.dermalog.biometricpassportsdk.wrapped.BitmapInfoHeaderData;
 import com.dermalog.biometricpassportsdk.wrapped.arguments.ImageArgument;
 import javafx.scene.image.ImageView;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.Base64;
 import java.util.Date;
 import java.util.Objects;
+
+import static com.ba.fingerprint.base.FileConstant.SERVER_CITIZEN_IMAGE_NAME;
+import static com.ba.fingerprint.base.FileConstant.SERVER_SIGNATURE_IMAGE_NAME;
 
 public class ImageSaver {
 
     public static SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy_MM_dd_HH_mm_ss_SS");
     public static SimpleDateFormat LOG_FORMAT = new SimpleDateFormat("yyyy-MM-dd :: HH:mm:ss:SS");
 
-    public static String IMAGE_SUFFIX = ".bmp";
+    public static String IMAGE_SUFFIX = ".png";
     public static String HOME_PATH;
 
     static {
@@ -112,9 +119,11 @@ public class ImageSaver {
 
         initPath(FileConstant.WEBCAM_IMAGE_PREVIEW_PATH);
         initPath(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
+        initPath(FileConstant.IMAGE_SERVER_PATH);
 
         initPath(FileConstant.SIGNATURE_IMAGE_FINAL_PATH);
         initPath(FileConstant.SIGNATURE_IMAGE_PREVIEW_PATH);
+        initPath(FileConstant.SIGNATURE_SERVER_PATH);
         System.out.println("All required path successfully created");
     }
 
@@ -152,6 +161,9 @@ public class ImageSaver {
         deleteFiles(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
         deleteFiles(FileConstant.SIGNATURE_IMAGE_FINAL_PATH);
         deleteFiles(FileConstant.SIGNATURE_IMAGE_PREVIEW_PATH);
+        deleteFiles(FileConstant.IMAGE_SERVER_PATH);
+        deleteFiles(FileConstant.SIGNATURE_SERVER_PATH);
+
         return true;
     }
 
@@ -192,6 +204,63 @@ public class ImageSaver {
             return writeBitmapInfoHeaderData(path, fileName, image);
         } catch (IOException e) {
             throw new RuntimeException(e);
+        }
+    }
+
+
+    public static void saveServerSignatureImage(final String base64Data) {
+        File output;
+        byte[] image;
+        BufferedImage bufferedImage = null;
+        try {
+            if(base64Data == null|| base64Data.isEmpty()){
+                return;
+            }
+            String[] parts = base64Data.split(",");
+            String base64Image = parts[1];
+            output = new File(ImageSaver.HOME_PATH, FileConstant.SIGNATURE_SERVER_PATH + File.separator + SERVER_SIGNATURE_IMAGE_NAME);
+            image = Base64.getDecoder().decode(base64Image);
+            ByteArrayInputStream bis = new ByteArrayInputStream(image);
+            bufferedImage = ImageIO.read(bis);
+            bis.close();
+            ImageIO.write(bufferedImage, "png", output);
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            output = null;
+            image = null;
+        }
+    }
+
+    public static File getServerSignatureImageFile(){
+        return new File(ImageSaver.HOME_PATH, FileConstant.SIGNATURE_SERVER_PATH + File.separator + SERVER_SIGNATURE_IMAGE_NAME);
+    }
+
+    public static File getServerCitizenImageFile(){
+        return new File(ImageSaver.HOME_PATH, FileConstant.IMAGE_SERVER_PATH + File.separator + SERVER_CITIZEN_IMAGE_NAME);
+    }
+
+    public static void saveServerCitizenImage(final String base64Data) {
+        File output;
+        byte[] image;
+        BufferedImage bufferedImage = null;
+        try {
+            if(base64Data == null|| base64Data.isEmpty()){
+                return;
+            }
+            String[] parts = base64Data.split(",");
+            String base64Image = parts[1];
+            output = new File(ImageSaver.HOME_PATH, FileConstant.IMAGE_SERVER_PATH + File.separator + SERVER_CITIZEN_IMAGE_NAME);
+            image = Base64.getDecoder().decode(base64Image);
+            ByteArrayInputStream bis = new ByteArrayInputStream(image);
+            bufferedImage = ImageIO.read(bis);
+            bis.close();
+            ImageIO.write(bufferedImage, "png", output);
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            output = null;
+            image = null;
         }
     }
 

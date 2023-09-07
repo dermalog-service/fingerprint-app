@@ -345,6 +345,7 @@ public class DashBoardController implements Initializable {
         }
         lblErrorServerSignatureImage.setVisible(false);
         final ByteArrayInputStream byteArrayInputStream = FileUtils.convertBase64Image(base64Photo);
+        Platform.runLater(() -> ImageSaver.saveServerSignatureImage(base64Photo));
         imgServerSignature.setImage(new Image(byteArrayInputStream));
     }
 

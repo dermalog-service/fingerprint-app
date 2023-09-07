@@ -8,12 +8,13 @@ import com.ba.fingerprint.utils.logger.MyLogger;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
+import java.io.*;
 import java.util.Base64;
 import java.util.Objects;
+
+import static com.ba.fingerprint.base.FileConstant.SERVER_CITIZEN_IMAGE_NAME;
+import static com.ba.fingerprint.base.FileConstant.SERVER_SIGNATURE_IMAGE_NAME;
+import static com.ba.fingerprint.common.storage.ImageSaver.IMAGE_SUFFIX;
 
 public class FileUtils {
 
@@ -69,4 +70,6 @@ public class FileUtils {
         ByteArrayInputStream bis = new ByteArrayInputStream(imageData);
         return bis;
     }
+
+
 }

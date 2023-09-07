@@ -14,12 +14,16 @@ public class FileConstant {
 
     public static final String WEBCAM_IMAGE_PREVIEW_PATH = "WEBCAM\\PREVIEW";
     public static final String WEBCAM_IMAGE_FINAL_PATH = "WEBCAM\\FINAL";
+    public static final String IMAGE_SERVER_PATH = "WEBCAM\\SERVER";
 
     public static final String SIGNATURE_IMAGE_PREVIEW_PATH = "SIGNATURE\\PREVIEW";
     public static final String SIGNATURE_IMAGE_FINAL_PATH = "SIGNATURE\\FINAL";
+    public static final String SIGNATURE_SERVER_PATH = "SIGNATURE\\SERVER";
 
     public static final String SIGNATURE_PREVIEW_IMAGE_NAME = "signature_preview";
     public static final String SIGNATURE_FINAL_IMAGE_NAME = "signature_final";
+    public static final String SERVER_SIGNATURE_IMAGE_NAME = "server_signature.png";
+    public static final String SERVER_CITIZEN_IMAGE_NAME = "server_image.png";
 
     public static String LOG_FOLDER = "LOG";
     public static String CONFIGURE_FOLDER = "CONFIGURATION";
