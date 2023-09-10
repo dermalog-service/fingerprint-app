@@ -18,6 +18,7 @@ import java.util.concurrent.TimeUnit;
 
 public class RetrofitModule {
     private static Retrofit retrofit;
+    private static Retrofit retrofit2;
 
     private RetrofitModule() {
     }
@@ -32,6 +33,18 @@ public class RetrofitModule {
                     .build();
         }
         return retrofit;
+    }
+
+    public static Retrofit getRetrofitInstanceForImageMatch() {
+        if (Objects.isNull(retrofit2)) {
+            retrofit2 = new Retrofit.Builder()
+                    .baseUrl(AppConstants.getBaseUrlForImageMatch())
+                    .client(getProtectedHeader(getHttpLoggingInterceptor()))
+                    .addConverterFactory(GsonConverterFactory.create())
+                    .addCallAdapterFactory(RxJava3CallAdapterFactory.create())
+                    .build();
+        }
+        return retrofit2;
     }
 
    // Protocol.HTTP_1_1)

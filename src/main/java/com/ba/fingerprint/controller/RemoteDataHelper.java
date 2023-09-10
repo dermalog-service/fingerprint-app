@@ -7,7 +7,9 @@ import com.ba.fingerprint.data.DataManagerFactory;
 import com.ba.fingerprint.data.remote.networkutil.NetworkErrorHandler;
 import com.ba.fingerprint.data.remote.networkutil.Resource;
 import com.ba.fingerprint.exception.TokenNotFoundException;
+import com.ba.fingerprint.model.ConfigBean;
 import com.ba.fingerprint.model.remote.*;
+import com.ba.fingerprint.utils.AppUtils;
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.ObservableSource;
 import io.reactivex.rxjava3.core.Observer;
@@ -17,16 +19,21 @@ import io.reactivex.rxjava3.functions.Function;
 import okhttp3.ResponseBody;
 import retrofit2.Response;
 
+import java.io.File;
 import java.util.Objects;
 
 import static com.ba.fingerprint.utils.logger.MyLogger.writeLog;
 
 public class RemoteDataHelper {
     private DataManager dataManager;
+    private DataParser dataParser;
+    private ConfigBean configBean;
     private final CompositeDisposable compositeDisposable = new CompositeDisposable();
 
     public RemoteDataHelper() {
         dataManager = DataManagerFactory.create();
+        dataParser = new DataParser();
+        configBean = AppUtils.loadConfigFile();
     }
 
     public void fetchToken(FetchDataStatus<Token> callBack) {
@@ -97,8 +104,9 @@ public class RemoteDataHelper {
 
     }
 
-
-
+    public ConfigBean getConfigBean() {
+        return configBean;
+    }
 
     public void fetchAttendanceInfo(TrackBean trackBean, FetchDataStatus<AttendanceInfoResB> callBack) {
         writeLog(RemoteDataHelper.class, "\n\n\n\nSTART API CALL\n\n\n\n");
@@ -256,7 +264,7 @@ public class RemoteDataHelper {
                 return Resource.error("Internal server error", null);
             }
 
-            if(statusCode == 413){
+            if (statusCode == 413) {
                 callBack.error("Server error occurred.", null);
                 return Resource.error("Server error occurred.", null);
             }
@@ -273,4 +281,80 @@ public class RemoteDataHelper {
         return Resource.error("Server error occurred.", null);
 
     }
+
+
+    public void compareImage(File image1, File image2, FetchDataStatus<CompareStatus> callBack) {
+        writeLog(RemoteDataHelper.class, "\n\n\n\nSTART API CALL\n\n\n\n");
+        dataManager.compareImage(image1, image2)
+                .doOnSubscribe(s -> callBack.loading(null))
+                .onErrorReturn(throwable -> (Response<CompareStatus>) NetworkErrorHandler.handleThrowable(throwable, "Error occurred.."))
+                .map(m -> dataParser.parseCompareInfo(m))
+                .subscribe(new Observer<Resource<CompareStatus>>() {
+                    @Override
+                    public void onSubscribe(@NonNull Disposable d) {
+                        compositeDisposable.add(d);
+                    }
+
+                    @Override
+                    public void onNext(@NonNull Resource<CompareStatus> o) {
+                        manageCompareImageData(o,callBack);
+                    }
+
+                    @Override
+                    public void onError(@NonNull Throwable e) {
+                        callBack.error(e.getMessage(), null);
+                        compositeDisposable.clear();
+                    }
+
+                    @Override
+                    public void onComplete() {
+                        writeLog(RemoteDataHelper.class, "\n\n\n\nEND API CALL\n\n\n\n");
+                        compositeDisposable.clear();
+                    }
+                });
+    }
+
+    public void compareSignature(File signature1, File signature2, FetchDataStatus<CompareStatus> callBack) {
+        writeLog(RemoteDataHelper.class, "\n\n\n\nSTART API CALL\n\n\n\n");
+        dataManager.compareSignature(signature1, signature2)
+                .doOnSubscribe(s -> callBack.loading(null))
+                .onErrorReturn(throwable -> (Response<CompareStatus>) NetworkErrorHandler.handleThrowable(throwable, "Error occurred.."))
+                .map(m -> dataParser.parseCompareInfo(m))
+                .subscribe(new Observer<Resource<CompareStatus>>() {
+                    @Override
+                    public void onSubscribe(@NonNull Disposable d) {
+                        compositeDisposable.add(d);
+                    }
+
+                    @Override
+                    public void onNext(@NonNull Resource<CompareStatus> o) {
+                        manageCompareImageData(o,callBack);
+                    }
+
+                    @Override
+                    public void onError(@NonNull Throwable e) {
+                        callBack.error(e.getMessage(), null);
+                        compositeDisposable.clear();
+                    }
+
+                    @Override
+                    public void onComplete() {
+                        writeLog(RemoteDataHelper.class, "\n\n\n\nEND API CALL\n\n\n\n");
+                        compositeDisposable.clear();
+                    }
+                });
+    }
+
+
+    private void manageCompareImageData(Resource<CompareStatus> resource, FetchDataStatus<CompareStatus> callBack) {
+        switch (resource.status){
+            case SUCCESS:
+                callBack.success(resource.data);
+                break;
+            case ERROR:
+                callBack.error(resource.message,null);
+                break;
+        }
+    }
+
 }

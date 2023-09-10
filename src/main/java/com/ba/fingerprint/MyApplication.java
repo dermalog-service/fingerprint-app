@@ -65,6 +65,7 @@ public class MyApplication extends javafx.application.Application {
             AppUtils.initConfigFile();
             ConfigBean configBean = AppUtils.loadConfigFile();
             AppConstants.setBaseUrl(configBean.getBaseUrl());
+            AppConstants.setBaseUrlForImageMatch(configBean.getBaseUrlForImageMatch());
         } catch (Exception e) {
            MyLogger.writeLog(MyApplication.class,"main:: "+e.getMessage());
            dialogShow(e.getMessage(), Alert.AlertType.ERROR);

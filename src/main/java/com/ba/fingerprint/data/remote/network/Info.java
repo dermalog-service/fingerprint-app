@@ -1,11 +1,12 @@
 package com.ba.fingerprint.data.remote.network;
 
-import com.ba.fingerprint.model.User;
 import com.ba.fingerprint.model.remote.*;
-import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.core.Observable;
 import retrofit2.Response;
-import retrofit2.http.*;
+import retrofit2.http.Body;
+import retrofit2.http.Field;
+import retrofit2.http.FormUrlEncoded;
+import retrofit2.http.POST;
 
 public interface Info {
 

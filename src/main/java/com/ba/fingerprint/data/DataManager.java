@@ -1,13 +1,11 @@
 package com.ba.fingerprint.data;
 
-import com.ba.fingerprint.model.User;
+import com.ba.fingerprint.data.remote.service.ImageMatcher;
 import com.ba.fingerprint.model.remote.*;
-import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.core.Observable;
 import retrofit2.Response;
-import retrofit2.http.Body;
 
-public interface DataManager {
+public interface DataManager extends ImageMatcher {
 
     Observable<Response<Token>> getToken();
 

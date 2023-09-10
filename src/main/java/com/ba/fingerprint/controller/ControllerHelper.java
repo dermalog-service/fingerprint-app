@@ -4,7 +4,6 @@ import com.ba.fingerprint.model.remote.AttendanceInfoRB;
 import com.ba.fingerprint.model.remote.CitizenRB;
 import com.ba.fingerprint.utils.ViewUtils;
 import com.ba.fingerprint.utils.logger.MyLogger;
-import com.google.gson.annotations.SerializedName;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
@@ -28,14 +27,14 @@ public class ControllerHelper {
 
     private AttendanceInfoRB attendanceInfoRB;
 
-    private String attandancePhoto;
-    private String attandanceSignature;
+    private String attendancePhoto;
+    private String attendanceSignature;
     private Integer citizenId;
     private Integer isImgMatched = 1;
     private Integer isSignMatched = 1;
-    private String attandanceLeftFingerprint;
-    private String attandanceRightFingerprint;
-    private String attandanceThumbFingerprint;
+    private String attendanceLeftFingerprint;
+    private String attendanceRightFingerprint;
+    private String attendanceThumbFingerprint;
 
     public ControllerHelper(ProgressIndicator progressIndicator, VBox mainContentPane) {
         this.progressIndicator = progressIndicator;
@@ -156,13 +155,13 @@ public class ControllerHelper {
                 .citizenRBList(Arrays.asList(
                         CitizenRB.builder()
                                 .citizenId(citizenId)
-                                .attandancePhoto(attandancePhoto)
-                                .attandanceSignature(attandanceSignature)
+                                .attandancePhoto(attendancePhoto)
+                                .attandanceSignature(attendanceSignature)
                                 .isImgMatched(isImgMatched)
                                 .isSignMatched(isSignMatched)
-                                .attandanceLeftFingerprint(attandanceLeftFingerprint)
-                                .attandanceRightFingerprint(attandanceRightFingerprint)
-                                .attandanceThumbFingerprint(attandanceThumbFingerprint)
+                                .attandanceLeftFingerprint(attendanceLeftFingerprint)
+                                .attandanceRightFingerprint(attendanceRightFingerprint)
+                                .attandanceThumbFingerprint(attendanceThumbFingerprint)
                                 .build()
                 ))
                 .build();
@@ -170,60 +169,71 @@ public class ControllerHelper {
         return this.attendanceInfoRB;
     }
 
-    public boolean isValidAttendanceRBData() {
+    public String isValidAttendanceRBData() {
         AttendanceInfoRB attendanceInfoRB1 = getAttendanceInfoRB();
         String trackingNo = attendanceInfoRB1.getTrackingNo();
+        String errorMsg = "Required data not found for submit.";
         if (Objects.isNull(trackingNo)) {
             MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"Track number not found.");
-            return false;
+            return errorMsg ;
         }
         List<CitizenRB> citizenRBList = attendanceInfoRB1.getCitizenRBList();
         if (Objects.isNull(citizenRBList) || citizenRBList.isEmpty()) {
             MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"CitizenRB bean not found.");
-            return false;
+            return errorMsg ;
         }
         CitizenRB citizenRB = citizenRBList.get(0);
         if (Objects.isNull(citizenRB.getCitizenId())) {
             MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"CitizenID not found.");
-            return false;
+            return errorMsg ;
         }
 
         if (Objects.isNull(citizenRB.getAttandancePhoto())) {
             MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"Attendance photo not found.");
-            return false;
+            return errorMsg ;
         }
 
         if (Objects.isNull(citizenRB.getAttandanceSignature())) {
-            MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"AttandanceSignature not found.");
-            return false;
+            MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"AttendanceSignature not found.");
+            return errorMsg ;
         }
 
         if (Objects.isNull(citizenRB.getIsImgMatched())) {
             MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"Image is not matched.");
-            return false;
+            return errorMsg ;
         }
 
         if (Objects.isNull(citizenRB.getIsSignMatched())) {
             MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"Sign is not matched.");
-            return false;
+            return errorMsg ;
         }
 
         if (Objects.isNull(citizenRB.getAttandanceLeftFingerprint())) {
             MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"Left hand fingerprint not found.");
-            return false;
+            return errorMsg ;
         }
 
         if (Objects.isNull(citizenRB.getAttandanceRightFingerprint())) {
             MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"Right hand fingerprint not found.");
-            return false;
+            return errorMsg ;
         }
 
         if (Objects.isNull(citizenRB.getAttandanceThumbFingerprint())) {
             MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"Left Right Thumb fingerprint not found.");
-            return false;
+            return errorMsg ;
         }
 
-        return true;
+        if(Objects.equals(citizenRB.getIsImgMatched(),0)){
+            MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"Image didn't match with the server image.");
+            return "Image didn't match with the server image.";
+        }
+
+        if(Objects.equals(citizenRB.getIsSignMatched(),0)){
+            MyLogger.writeLog(ControllerHelper.class,"isValidAttendanceRBData :: "+"Image didn't match with the server image.");
+            return "Signature didn't match with the server signature.";
+        }
+
+        return "";
     }
 
 

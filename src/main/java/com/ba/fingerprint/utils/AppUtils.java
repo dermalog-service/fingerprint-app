@@ -24,7 +24,12 @@ public class AppUtils {
     }
 
     private static void writeDefaultDataIntoConfigFile(File configFile) {
-        final ConfigBean configBean = new ConfigBean(AppConstants.getBaseUrl());
+        final ConfigBean configBean = ConfigBean.builder()
+                .baseUrl(AppConstants.getBaseUrl())
+                .baseUrlForImageMatch(AppConstants.getBaseUrlForImageMatch())
+                .enableSignatureMatch(Boolean.TRUE)
+                .enableImageMatch(Boolean.TRUE)
+                .build();
         final Gson gson = new Gson();
         final String json = gson.toJson(configBean);
         FileWriter fw = null;

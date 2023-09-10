@@ -7,10 +7,11 @@ public class AppConstants {
     private AppConstants() {
     }
 
-    public static final String VERSION_TEXT = "Version 1.0";
+    public static final String VERSION_TEXT = "Version 1.1";
     public static final StringProperty versionText = new SimpleStringProperty(AppConstants.VERSION_TEXT);
   //  public static final String BASE_URL = "https://jsonplaceholder.typicode.com";
     private static String BASE_URL = "https://dev-eplotrajuk.oss.net.bd";
+    private static String BASE_URL_FOR_IMAGE_MATCH = "https://testapi-k8s.oss.net.bd";
 
     public static final String USER_NAME = "rajuk_attendance_collection";
     public static final String PASSWORD = "#at@rajuk@collection#";
@@ -35,7 +36,15 @@ public class AppConstants {
         return BASE_URL;
     }
 
+    public static String getBaseUrlForImageMatch() {
+        return BASE_URL_FOR_IMAGE_MATCH;
+    }
+
     public static void setBaseUrl(String baseUrl){
         AppConstants.BASE_URL = baseUrl;
+    }
+
+    public static void setBaseUrlForImageMatch(String baseUrlForImageMatch) {
+        AppConstants.BASE_URL_FOR_IMAGE_MATCH = baseUrlForImageMatch;
     }
 }

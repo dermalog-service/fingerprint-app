@@ -6,6 +6,7 @@ import com.ba.fingerprint.base.InfoStatus;
 import com.ba.fingerprint.callback.FetchDataStatus;
 import com.ba.fingerprint.base.FileConstant;
 import com.ba.fingerprint.common.storage.ImageSaver;
+import com.ba.fingerprint.enums.Constant;
 import com.ba.fingerprint.exception.FingerprintException;
 import com.ba.fingerprint.exception.SingnatureException;
 import com.ba.fingerprint.interfaces.DermalogRunner;
@@ -333,6 +334,7 @@ public class DashBoardController implements Initializable {
         }
         lblErrorServerImage.setVisible(false);
         final ByteArrayInputStream byteArrayInputStream = FileUtils.convertBase64Image(base64Photo);
+        Platform.runLater(() -> ImageSaver.saveServerCitizenImage(base64Photo));
         imgServer.setImage(new Image(byteArrayInputStream));
     }
 
@@ -400,8 +402,9 @@ public class DashBoardController implements Initializable {
 
         btnSubmit.setOnAction(event -> {
             AttendanceInfoRB attendanceInfoRB = controllerHelper.readyAttendInfoRBBean();
-            if (!controllerHelper.isValidAttendanceRBData()) {
-                controllerHelper.dialogShow("Required data not found for submit.", Alert.AlertType.ERROR);
+            String errorMsg = controllerHelper.isValidAttendanceRBData();
+            if (!errorMsg.isEmpty()) {
+                controllerHelper.dialogShow(errorMsg, Alert.AlertType.ERROR);
                 return;
             }
             observeAttendanceSenderResponse(attendanceInfoRB);
@@ -491,6 +494,63 @@ public class DashBoardController implements Initializable {
             @Override
             public void error(String msg, SimpleResponse data) {
                 controllerHelper.hideProgress();
+                controllerHelper.dialogShow(msg, Alert.AlertType.ERROR);
+            }
+        });
+
+    }
+
+
+    //API CALL
+    private void compareImage(File image1, File image2) {
+        dataHelper.compareImage(image1, image2, new FetchDataStatus<CompareStatus>() {
+            @Override
+            public void loading(CompareStatus data) {
+                controllerHelper.showProgress();
+            }
+
+            @Override
+            public void success(CompareStatus data) {
+                controllerHelper.hideProgress();
+                final Boolean isMatch = Optional.ofNullable(data.getMatch()).orElse(false);
+                final String result = Optional.ofNullable(data.getResult()).orElse("");
+                if (!isMatch) {
+                    error(result,null);
+                }
+            }
+
+            @Override
+            public void error(String msg, CompareStatus data) {
+                controllerHelper.hideProgress();
+                controllerHelper.setIsImgMatched(0);
+                controllerHelper.dialogShow(msg, Alert.AlertType.ERROR);
+            }
+        });
+
+    }
+
+
+    //API CALL
+    private void compareSignatureImage(File image1, File image2) {
+        dataHelper.compareSignature(image1, image2, new FetchDataStatus<CompareStatus>() {
+            @Override
+            public void loading(CompareStatus data) {
+                controllerHelper.showProgress();
+            }
+
+            @Override
+            public void success(CompareStatus data) {
+                controllerHelper.hideProgress();
+                final String result = Optional.ofNullable(data.getResult()).orElse("");
+                if (!Objects.equals(result,CompareS.SAME_SIGNATURE.getValue())) {
+                    error(result,null);
+                }
+            }
+
+            @Override
+            public void error(String msg, CompareStatus data) {
+                controllerHelper.hideProgress();
+                controllerHelper.setIsSignMatched(0);
                 controllerHelper.dialogShow(msg, Alert.AlertType.ERROR);
             }
         });
@@ -626,7 +686,7 @@ public class DashBoardController implements Initializable {
     }
 
     private void rhResetTask() {
-        controllerHelper.setAttandanceRightFingerprint(null);
+        controllerHelper.setAttendanceRightFingerprint(null);
         enableRHCaptureButton();
         disableRightHandResetButton();
         ImageSaver.deleteFiles(FileConstant.RIGHT_HAND_FINAL_PATH);
@@ -638,7 +698,7 @@ public class DashBoardController implements Initializable {
     }
 
     private void lhResetTask() {
-        controllerHelper.setAttandanceLeftFingerprint(null);
+        controllerHelper.setAttendanceLeftFingerprint(null);
         enableLHCaptureButton();
         disableLeftHandResetButton();
         ImageSaver.deleteFiles(FileConstant.LEFT_HAND_FINAL_PATH);
@@ -650,7 +710,7 @@ public class DashBoardController implements Initializable {
     }
 
     private void lrThumbResetTask() {
-        controllerHelper.setAttandanceThumbFingerprint(null);
+        controllerHelper.setAttendanceThumbFingerprint(null);
         enableLRThumbCaptureButton();
         disableLeftRightThumbResetButton();
         ImageSaver.deleteFiles(FileConstant.LEFT_RIGHT_THUMB_FINAL_PATH);
@@ -662,7 +722,7 @@ public class DashBoardController implements Initializable {
     }
 
     private void signatureResetTask() {
-        controllerHelper.setAttandanceSignature(null);
+        controllerHelper.setAttendanceSignature(null);
         enableSignatureCaptureButton();
         disableSignatureResetButton();
         ImageSaver.deleteFiles(FileConstant.SIGNATURE_IMAGE_FINAL_PATH);
@@ -916,7 +976,7 @@ public class DashBoardController implements Initializable {
 
                     final File file = controllerHelper.filterImageByImageName(images, FileConstant.RIGHT_HAND_FULL_IMAGE_NAME);
                     final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(file));
-                    controllerHelper.setAttandanceRightFingerprint(base64String);
+                    controllerHelper.setAttendanceRightFingerprint(base64String);
 
                     runner.stopCapture();
                 }
@@ -958,7 +1018,7 @@ public class DashBoardController implements Initializable {
 
                     final File file = controllerHelper.filterImageByImageName(images, FileConstant.LEFT_HAND_FULL_IMAGE_NAME);
                     final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(file));
-                    controllerHelper.setAttandanceLeftFingerprint(base64String);
+                    controllerHelper.setAttendanceLeftFingerprint(base64String);
 
                     runner.stopCapture();
                 }
@@ -1000,7 +1060,7 @@ public class DashBoardController implements Initializable {
 
                     final File image = controllerHelper.filterImageByImageName(images, FileConstant.LEFT_RIGHT_THUMB_FULL_IMAGE_NAME);
                     final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(image));
-                    controllerHelper.setAttandanceThumbFingerprint(base64String);
+                    controllerHelper.setAttendanceThumbFingerprint(base64String);
 
                     runner.stopCapture();
                 }
@@ -1042,7 +1102,8 @@ public class DashBoardController implements Initializable {
                     updateLabelText(lblSignatureCaptureStatus, SUCCESS, "Signature successfully captured...");
                     final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(image));
                     updatePreviewImage(imgSignature, image);
-                    controllerHelper.setAttandanceSignature(base64String);
+                    matchData(image,Constant.SIGNATURE_COMPARE);
+                    controllerHelper.setAttendanceSignature(base64String);
 
                 }
 
@@ -1220,7 +1281,7 @@ public class DashBoardController implements Initializable {
 
     //image capture task start ...
     private void webcamReset() {
-        controllerHelper.setAttandancePhoto(null);
+        controllerHelper.setAttendancePhoto(null);
         imageReset.setDisable(true);
         ImageSaver.deleteFiles(FileConstant.WEBCAM_IMAGE_FINAL_PATH);
         initializeWebCam();
@@ -1288,8 +1349,32 @@ public class DashBoardController implements Initializable {
         MyLogger.writeLog(this.getClass(), "webcam-capture Image path :: " + file.getAbsolutePath());
         imageReset.setDisable(false);
         final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(file, 0.8f));
-        controllerHelper.setAttandancePhoto(base64String);
+        controllerHelper.setAttendancePhoto(base64String);
+        matchData(file, Constant.IMAGE_COMPARE);
+
         MyLogger.writeLog(this.getClass(), "Image capture successfully..");
+    }
+
+    private void matchData(File currentImageFile, Constant constant) {
+        try {
+            switch (constant) {
+                case IMAGE_COMPARE:
+                    Boolean enableImageMatch = dataHelper.getConfigBean().getEnableImageMatch();
+                    if (Objects.equals(enableImageMatch, Boolean.TRUE)) {
+                        compareImage(currentImageFile, ImageSaver.getServerCitizenImageFile());
+                    }
+                    break;
+                case SIGNATURE_COMPARE:
+                    Boolean enableSignatureMatch = dataHelper.getConfigBean().getEnableSignatureMatch();
+                    if (Objects.equals(enableSignatureMatch, Boolean.TRUE)) {
+                        compareSignatureImage(currentImageFile, ImageSaver.getServerSignatureImageFile());
+                    }
+                    break;
+            }
+
+        } catch (Exception exception) {
+            exception.printStackTrace();
+        }
     }
 
 
