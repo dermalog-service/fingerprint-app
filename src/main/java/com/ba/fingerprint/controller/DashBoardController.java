@@ -1100,9 +1100,10 @@ public class DashBoardController implements Initializable {
                     MyLogger.writeLog(DashBoardController.class, "onCompleted....");
                     updatePreviewImage(imgSignature, image);
                     updateLabelText(lblSignatureCaptureStatus, SUCCESS, "Signature successfully captured...");
-                    final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(image));
+                    File file = FileCompress.imageCompress(image);
+                    final String base64String = FileUtils.fileToBase64String(file);
                     updatePreviewImage(imgSignature, image);
-                    matchData(image,Constant.SIGNATURE_COMPARE);
+                    matchData(file,Constant.SIGNATURE_COMPARE);
                     controllerHelper.setAttendanceSignature(base64String);
 
                 }
@@ -1348,9 +1349,10 @@ public class DashBoardController implements Initializable {
         WebcamUtils.capture(webcam, file);
         MyLogger.writeLog(this.getClass(), "webcam-capture Image path :: " + file.getAbsolutePath());
         imageReset.setDisable(false);
-        final String base64String = FileUtils.fileToBase64String(FileCompress.imageCompress(file, 0.8f));
+        File file1 = FileCompress.imageCompress(file, 0.8f);
+        final String base64String = FileUtils.fileToBase64String(file1);
         controllerHelper.setAttendancePhoto(base64String);
-        matchData(file, Constant.IMAGE_COMPARE);
+        matchData(file1, Constant.IMAGE_COMPARE);
 
         MyLogger.writeLog(this.getClass(), "Image capture successfully..");
     }
