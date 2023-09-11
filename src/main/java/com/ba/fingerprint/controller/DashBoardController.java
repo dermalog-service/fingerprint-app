@@ -1,10 +1,10 @@
 package com.ba.fingerprint.controller;
 
 import com.ba.fingerprint.MyApplication;
+import com.ba.fingerprint.base.FileConstant;
 import com.ba.fingerprint.base.FingerDeviceStatus;
 import com.ba.fingerprint.base.InfoStatus;
 import com.ba.fingerprint.callback.FetchDataStatus;
-import com.ba.fingerprint.base.FileConstant;
 import com.ba.fingerprint.common.storage.ImageSaver;
 import com.ba.fingerprint.enums.Constant;
 import com.ba.fingerprint.exception.FingerprintException;
@@ -45,9 +45,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.control.*;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.WritableImage;
@@ -515,7 +512,7 @@ public class DashBoardController implements Initializable {
                 final Boolean isMatch = Optional.ofNullable(data.getMatch()).orElse(false);
                 final String result = Optional.ofNullable(data.getResult()).orElse("");
                 if (!isMatch) {
-                    error(result,null);
+                    error(result, null);
                 }
             }
 
@@ -542,8 +539,8 @@ public class DashBoardController implements Initializable {
             public void success(CompareStatus data) {
                 controllerHelper.hideProgress();
                 final String result = Optional.ofNullable(data.getResult()).orElse("");
-                if (!Objects.equals(result,CompareS.SAME_SIGNATURE.getValue())) {
-                    error(result,null);
+                if (!Objects.equals(result, CompareS.SAME_SIGNATURE.getValue())) {
+                    error(result, null);
                 }
             }
 
@@ -1103,7 +1100,7 @@ public class DashBoardController implements Initializable {
                     File file = FileCompress.imageCompress(image);
                     final String base64String = FileUtils.fileToBase64String(file);
                     updatePreviewImage(imgSignature, image);
-                    matchData(file,Constant.SIGNATURE_COMPARE);
+                    matchData(file, Constant.SIGNATURE_COMPARE);
                     controllerHelper.setAttendanceSignature(base64String);
 
                 }
@@ -1363,12 +1360,14 @@ public class DashBoardController implements Initializable {
                 case IMAGE_COMPARE:
                     Boolean enableImageMatch = dataHelper.getConfigBean().getEnableImageMatch();
                     if (Objects.equals(enableImageMatch, Boolean.TRUE)) {
+                        controllerHelper.setIsImgMatched(1);
                         compareImage(currentImageFile, ImageSaver.getServerCitizenImageFile());
                     }
                     break;
                 case SIGNATURE_COMPARE:
                     Boolean enableSignatureMatch = dataHelper.getConfigBean().getEnableSignatureMatch();
                     if (Objects.equals(enableSignatureMatch, Boolean.TRUE)) {
+                        controllerHelper.setIsSignMatched(1);
                         compareSignatureImage(currentImageFile, ImageSaver.getServerSignatureImageFile());
                     }
                     break;
