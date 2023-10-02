@@ -538,8 +538,9 @@ public class DashBoardController implements Initializable {
             @Override
             public void success(CompareStatus data) {
                 controllerHelper.hideProgress();
+                final Boolean isMatch = Optional.ofNullable(data.getMatch()).orElse(false);
                 final String result = Optional.ofNullable(data.getResult()).orElse("");
-                if (!Objects.equals(result, CompareS.SAME_SIGNATURE.getValue())) {
+                if (!isMatch) {
                     error(result, null);
                 }
             }

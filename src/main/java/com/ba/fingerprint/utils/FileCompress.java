@@ -9,6 +9,7 @@ import javax.imageio.ImageWriter;
 import javax.imageio.stream.ImageOutputStream;
 import java.awt.image.BufferedImage;
 import java.io.*;
+import java.nio.file.Files;
 import java.util.Iterator;
 import java.util.Objects;
 import java.util.zip.DeflaterOutputStream;
@@ -65,7 +66,7 @@ public class FileCompress {
         try {
             BufferedImage image = ImageIO.read(inputImageFile);
             File compressedImageFile = new File(inputImageFile.getAbsolutePath());
-            os = new FileOutputStream(compressedImageFile);
+            os = Files.newOutputStream(compressedImageFile.toPath());
             Iterator<ImageWriter> writers = ImageIO.getImageWritersByFormatName("jpg");
             writer = (ImageWriter) writers.next();
             ios = ImageIO.createImageOutputStream(os);
