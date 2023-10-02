@@ -23,7 +23,7 @@ public class FileCompress {
         try {
             BufferedImage image = ImageIO.read(inputImageFile);
             File compressedImageFile = new File(inputImageFile.getAbsolutePath());
-            os = new FileOutputStream(compressedImageFile);
+            os = Files.newOutputStream(compressedImageFile.toPath());
             Iterator<ImageWriter> writers = ImageIO.getImageWritersByFormatName("jpg");
             writer = (ImageWriter) writers.next();
             ios = ImageIO.createImageOutputStream(os);
