@@ -1,6 +1,6 @@
 package com.ba.fingerprint.interfaces;
 
-public interface SingnatureRunner {
+public interface SignatureRunner {
     void setSignatureStatus(SignatureStatus signatureStatus);
     void start();
 }

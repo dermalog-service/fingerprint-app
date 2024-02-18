@@ -5,7 +5,7 @@ import com.ba.fingerprint.common.DeviceHelper;
 import com.ba.fingerprint.base.FileConstant;
 import com.ba.fingerprint.exception.SignatureException;
 import com.ba.fingerprint.interfaces.SignatureStatus;
-import com.ba.fingerprint.interfaces.SingnatureRunner;
+import com.ba.fingerprint.interfaces.SignatureRunner;
 import com.dermalog.biometricpassportsdk.BiometricPassportException;
 import com.dermalog.biometricpassportsdk.BiometricPassportSdk;
 import com.dermalog.biometricpassportsdk.Device;
@@ -22,7 +22,7 @@ import java.util.concurrent.CountDownLatch;
 
 import static com.ba.fingerprint.common.storage.ImageSaver.saveImage;
 
-public class SignatureTask implements SingnatureRunner {
+public class SignatureTask implements SignatureRunner {
     private Device device;
     private BiometricPassportSdk sdk;
     private CountDownLatch terminate;

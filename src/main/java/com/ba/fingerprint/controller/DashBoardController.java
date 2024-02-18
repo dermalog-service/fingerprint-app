@@ -12,7 +12,7 @@ import com.ba.fingerprint.exception.SignatureException;
 import com.ba.fingerprint.interfaces.DermalogRunner;
 import com.ba.fingerprint.interfaces.FingerprintStatus;
 import com.ba.fingerprint.interfaces.SignatureStatus;
-import com.ba.fingerprint.interfaces.SingnatureRunner;
+import com.ba.fingerprint.interfaces.SignatureRunner;
 import com.ba.fingerprint.model.remote.*;
 import com.ba.fingerprint.scan.FingerNFIQScanner;
 import com.ba.fingerprint.scan.FingerPrintConnector;
@@ -1079,7 +1079,7 @@ public class DashBoardController implements Initializable {
     private void startCaptureForSignature(ObservableEmitter<Object> emitter) {
         try {
             MyLogger.writeLog(DashBoardController.class, "device: start");
-            SingnatureRunner runner = new SignatureTask();
+            SignatureRunner runner = new SignatureTask();
             runner.setSignatureStatus(new SignatureStatus() {
                 @Override
                 public void onStart(String message) {
