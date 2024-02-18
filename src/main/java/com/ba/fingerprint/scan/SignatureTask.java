@@ -3,7 +3,7 @@ package com.ba.fingerprint.scan;
 import com.ba.fingerprint.common.ConsolePrinter;
 import com.ba.fingerprint.common.DeviceHelper;
 import com.ba.fingerprint.base.FileConstant;
-import com.ba.fingerprint.exception.SingnatureException;
+import com.ba.fingerprint.exception.SignatureException;
 import com.ba.fingerprint.interfaces.SignatureStatus;
 import com.ba.fingerprint.interfaces.SingnatureRunner;
 import com.dermalog.biometricpassportsdk.BiometricPassportException;
@@ -45,7 +45,7 @@ public class SignatureTask implements SingnatureRunner {
             device = DeviceHelper.openFirstDeviceWithSignatureFeature(sdk);
             if (null == device) {
                 ConsolePrinter.print("No Signature Device found! Make sure you have a connected Device which supports Signatures");
-                signatureStatus.onError(new SingnatureException("Signature Device not found!"));
+                signatureStatus.onError(new SignatureException("Signature Device not found!"));
                 return;
             } else {
                 ConsolePrinter.print("Selected device: " + device);
@@ -122,7 +122,7 @@ public class SignatureTask implements SingnatureRunner {
                     ErrorArgument error = DeviceHelper.findArgumentByClass(deviceCallbackEventArgument, ErrorArgument.class);
                     ConsolePrinter.error(error.getReturnCode() + " : " + error.getMessage(), null);
                     if (Objects.nonNull(signatureStatus)) {
-                        signatureStatus.onError(new SingnatureException(error.getMessage()));
+                        signatureStatus.onError(new SignatureException(error.getMessage()));
                     }
                     terminate.countDown();
                     break;

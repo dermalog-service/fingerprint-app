@@ -8,7 +8,7 @@ import com.ba.fingerprint.callback.FetchDataStatus;
 import com.ba.fingerprint.common.storage.ImageSaver;
 import com.ba.fingerprint.enums.Constant;
 import com.ba.fingerprint.exception.FingerprintException;
-import com.ba.fingerprint.exception.SingnatureException;
+import com.ba.fingerprint.exception.SignatureException;
 import com.ba.fingerprint.interfaces.DermalogRunner;
 import com.ba.fingerprint.interfaces.FingerprintStatus;
 import com.ba.fingerprint.interfaces.SignatureStatus;
@@ -941,7 +941,7 @@ public class DashBoardController implements Initializable {
             return;
         }
 
-        if (e instanceof SingnatureException) {
+        if (e instanceof SignatureException) {
             updateLabelText(lblSignatureCaptureStatus, ERROR, e.getMessage());
             return;
         }
@@ -1107,8 +1107,8 @@ public class DashBoardController implements Initializable {
                 }
 
                 @Override
-                public void onError(SingnatureException singnatureException) {
-                    emitter.onError(singnatureException);
+                public void onError(SignatureException signatureException) {
+                    emitter.onError(signatureException);
                 }
             });
             runner.start();

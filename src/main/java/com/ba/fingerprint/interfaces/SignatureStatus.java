@@ -1,10 +1,8 @@
 package com.ba.fingerprint.interfaces;
 
-import com.ba.fingerprint.exception.FingerprintException;
-import com.ba.fingerprint.exception.SingnatureException;
+import com.ba.fingerprint.exception.SignatureException;
 
 import java.io.File;
-import java.util.List;
 
 public interface SignatureStatus {
     void onStart(String message);
@@ -13,5 +11,5 @@ public interface SignatureStatus {
 
     void onCompleted(File image);
 
-    void onError(SingnatureException singnatureException);
+    void onError(SignatureException signatureException);
 }
