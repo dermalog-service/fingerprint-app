@@ -71,11 +71,11 @@ public class MyApplication extends javafx.application.Application {
            dialogShow(e.getMessage(), Alert.AlertType.ERROR);
            return;
         }
-        MyLogger.writeLog(MyApplication.class, "Application is running....");
+        MyLogger.writeLog(MyApplication.class, "Application is running...");
         SystemInfo.printSystemInfo();
         AppLanguage.setLocale(Locale.US);
         launch(args);
-        MyLogger.writeLog(MyApplication.class, "Application is stopped....");
+        MyLogger.writeLog(MyApplication.class, "Application is stopped...");
     }
 
     public static void dialogShow(String msg, Alert.AlertType alertType) {
